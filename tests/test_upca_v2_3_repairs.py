@@ -25,8 +25,10 @@ from decision_aware_acq.upca_v2_3_repairs import (
     channel_physical_presence_masks,
     compute_break_even_fee_multipliers,
     compute_escalation_exchange_summary,
+    compute_voi_proximity_spearman,
     exact_mcnemar_from_discordant,
     tune_boundary_uncertainty_q_on_cal,
+    xor_noisy_z_finite_capacity_counterexample,
 )
 
 
@@ -115,6 +117,21 @@ def test_holm_family_and_exact_mcnemar() -> None:
     assert abs(fam["t5"]["p_holm_6task"] - 0.0910) < 1e-5 and fam["t5"]["survives_alpha_005"] is False
     p_mc = exact_mcnemar_from_discordant(85, 17)
     assert 4.0e-12 < p_mc < 5.5e-12
+
+
+def test_voi_proximity_spearman_and_noisy_z_xor() -> None:
+    p1 = np.linspace(0.01, 0.25, 200)
+    voi = np.exp(-30.0 * np.abs(p1 - 0.05))
+    sp = compute_voi_proximity_spearman(voi, p1, tau_star=0.05)
+    assert sp["constant_zero_voi"] is False
+    assert sp["spearman_rho"] is not None and float(sp["spearman_rho"]) > 0.99
+    sp_zero = compute_voi_proximity_spearman(np.zeros(50), np.linspace(0.01, 0.2, 50), tau_star=0.05)
+    assert sp_zero["constant_zero_voi"] is True and sp_zero["spearman_rho"] is None
+
+    xor_nz = xor_noisy_z_finite_capacity_counterexample(n_samples=2000, seed=13, noise_sd=0.35)
+    assert xor_nz["stump_d1_cz_score_gain"] > 0.04
+    assert xor_nz["stump_d1_logloss_gain"] > 0.15
+    assert xor_nz["tree_d2_cz_score_gain"] <= 0.01
 
 
 def test_paper3_v2_3_deterministic_ledger_verifier() -> None:

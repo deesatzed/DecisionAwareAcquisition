@@ -1,5 +1,5 @@
 {
-  "schema_version": "paper3_v2_3_0_block5_editorial_repairs",
+  "schema_version": "paper3_v2_3_1_block5_editorial_repairs",
   "cms_clfs_2026_cost_anchoring": {
     "source_note": "Illustrative decision-analytic cost anchoring against 2026 CMS Clinical Laboratory Fee Schedule (CLFS) and Physician Fee Schedule (PFS) national payment midpoints plus acute-care nursing/phlebotomy turnaround burden; primary evaluations sweep 0.0x-3.0x multipliers.",
     "implied_false_positive_cost_range_usd": [
@@ -87,7 +87,7 @@
   "pilot_full_data_concordance_and_mcnemar": {
     "metric_terminology": "full_training_set_concordance (pilot-to-full-D_train self-consistency of Stage-A ranking, not ground-truth causal oracle)",
     "full_d_train_top1_channel": "ch_monitor_numerics_2h",
-    "reconciliation_with_stage_b_pruning": "ch_monitor_numerics_2h ranks #1 on full D_train by cost-normalized post-purchase Beta-KL score (low onboarding weight c=0.60), is selected by Stage-A in 10/10 splits and retained by Stage-B in 6/10 splits, but is pruned on canonical split r=0 (z_marg = +0.84 < z_0.90 = 1.282) once [ch_lab_renal_elyte, ch_lab_lactate_cardiac] are already in the pre-purchase VOI-routed panel.",
+    "reconciliation_with_stage_b_pruning": "ch_monitor_numerics_2h ranks #1 on full D_train by cost-normalized post-purchase Beta-KL score (low onboarding weight c=0.60), is selected by Stage-A in 10/10 splits and retained by Stage-B in 6/10 splits, but is pruned on canonical split r=0 (z_marg = 1.115 < z_0.90 = 1.282) once [ch_lab_renal_elyte, ch_lab_lactate_cardiac] are already in the pre-purchase VOI-routed panel.",
     "mcnemar_500pilot_offset_vs_weighted_005": {
       "n_pilots": 500,
       "offset_k": 437,
@@ -137,7 +137,8 @@
         "mcnemar_p_two_sided": 0.0,
         "exact_binomial_p_two_sided": 2.726143732806038e-20
       }
-    }
+    },
+    "canonical_tr0_monitor_z_marg": 1.115
   },
   "holm_6task_multiplicity_families": {
     "family_1_primary_upca_vs_stage1": {
@@ -393,6 +394,134 @@
       "ntuh_pre_arrest_sca_pi002": {
         "p_raw": 1.0,
         "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      }
+    },
+    "family_9_upca_vs_bu_all_m_cal_q": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.9835,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.83212,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.83832,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.61354,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.51175,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 0.33197,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      }
+    },
+    "family_10_upca_vs_bu_all_m_matched_q": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.35176,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.57554,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.66193,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.93551,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.44956,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 1.0,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      }
+    },
+    "family_11_upca_vs_bu_offset_stage_a_cal_q": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.81692,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.92891,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.53815,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.74253,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.37716,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 1.0,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      }
+    },
+    "family_12_bu_all_m_cal_q_vs_stage1": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.75012,
+        "p_holm_6task": 0.75012,
+        "survives_alpha_005": false
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.0006,
+        "p_holm_6task": 0.0036,
+        "survives_alpha_005": true
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.05899,
+        "p_holm_6task": 0.17697,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.0344,
+        "p_holm_6task": 0.1376,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.0102,
+        "p_holm_6task": 0.051,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 0.33737,
+        "p_holm_6task": 0.67474,
         "survives_alpha_005": false
       }
     }
@@ -709,6 +838,14 @@
             "ci95_low": -0.6956,
             "ci95_high": 0.405,
             "p_two_sided": 0.59894,
+            "exact_tie": 0.0
+          },
+          "bu_all_m_cal_q_vs_stage1": {
+            "diff_mean": 0.1309,
+            "se": 0.4044,
+            "ci95_low": -0.6595,
+            "ci95_high": 0.9438,
+            "p_two_sided": 0.75012,
             "exact_tie": 0.0
           }
         }
@@ -1373,7 +1510,16 @@
           }
         }
       },
-      "elapsed_sec": 194.1
+      "elapsed_sec": 194.1,
+      "voi_proximity_spearman": {
+        "n_eval": 10486,
+        "tau_star": 0.05,
+        "constant_zero_voi": false,
+        "spearman_rho": 0.7736,
+        "p_two_sided": 0.0,
+        "pct_positive_voi": 98.83,
+        "spearman_rho_among_positive_voi": 0.7748
+      }
     },
     "mcmed_hospital_admission": {
       "task_id": "mcmed_hospital_admission",
@@ -1606,6 +1752,14 @@
             "ci95_low": -1.5568,
             "ci95_high": 3.6393,
             "p_two_sided": 0.44136,
+            "exact_tie": 0.0
+          },
+          "bu_all_m_cal_q_vs_stage1": {
+            "diff_mean": 5.6285,
+            "se": 1.5829,
+            "ci95_low": 2.527,
+            "ci95_high": 8.7139,
+            "p_two_sided": 0.0006,
             "exact_tie": 0.0
           }
         }
@@ -2270,7 +2424,16 @@
           }
         }
       },
-      "elapsed_sec": 250.6
+      "elapsed_sec": 250.6,
+      "voi_proximity_spearman": {
+        "n_eval": 10486,
+        "tau_star": 0.1499,
+        "constant_zero_voi": false,
+        "spearman_rho": 0.9105,
+        "p_two_sided": 0.0,
+        "pct_positive_voi": 98.89,
+        "spearman_rho_among_positive_voi": 0.9115
+      }
     },
     "mcmed_bounce72_admit_2h": {
       "task_id": "mcmed_bounce72_admit_2h",
@@ -2488,6 +2651,14 @@
             "ci95_low": -1.2333,
             "ci95_high": 0.3645,
             "p_two_sided": 0.31077,
+            "exact_tie": 0.0
+          },
+          "bu_all_m_cal_q_vs_stage1": {
+            "diff_mean": 1.6271,
+            "se": 0.9054,
+            "ci95_low": -0.0562,
+            "ci95_high": 3.4631,
+            "p_two_sided": 0.05899,
             "exact_tie": 0.0
           }
         }
@@ -3152,7 +3323,16 @@
           }
         }
       },
-      "elapsed_sec": 140.4
+      "elapsed_sec": 140.4,
+      "voi_proximity_spearman": {
+        "n_eval": 6165,
+        "tau_star": 0.03,
+        "constant_zero_voi": false,
+        "spearman_rho": 0.9514,
+        "p_two_sided": 0.0,
+        "pct_positive_voi": 100.0,
+        "spearman_rho_among_positive_voi": 0.9514
+      }
     },
     "bwh_death_030_ecg_only": {
       "task_id": "bwh_death_030_ecg_only",
@@ -3349,6 +3529,14 @@
             "ci95_low": -1.0456,
             "ci95_high": 0.33,
             "p_two_sided": 0.36236,
+            "exact_tie": 0.0
+          },
+          "bu_all_m_cal_q_vs_stage1": {
+            "diff_mean": 1.309,
+            "se": 0.6504,
+            "ci95_low": 0.0866,
+            "ci95_high": 2.6455,
+            "p_two_sided": 0.0344,
             "exact_tie": 0.0
           }
         }
@@ -3889,7 +4077,16 @@
           }
         }
       },
-      "elapsed_sec": 103.4
+      "elapsed_sec": 103.4,
+      "voi_proximity_spearman": {
+        "n_eval": 5779,
+        "tau_star": 0.03,
+        "constant_zero_voi": false,
+        "spearman_rho": 0.6931,
+        "p_two_sided": 0.0,
+        "pct_positive_voi": 99.08,
+        "spearman_rho_among_positive_voi": 0.6934
+      }
     },
     "bwh_stent_cabg_010_ecg_only": {
       "task_id": "bwh_stent_cabg_010_ecg_only",
@@ -4092,6 +4289,14 @@
             "ci95_low": -0.395,
             "ci95_high": 1.1197,
             "p_two_sided": 0.35196,
+            "exact_tie": 0.0
+          },
+          "bu_all_m_cal_q_vs_stage1": {
+            "diff_mean": 2.2044,
+            "se": 0.8624,
+            "ci95_low": 0.5557,
+            "ci95_high": 3.9135,
+            "p_two_sided": 0.0102,
             "exact_tie": 0.0
           }
         }
@@ -4632,7 +4837,16 @@
           }
         }
       },
-      "elapsed_sec": 112.5
+      "elapsed_sec": 112.5,
+      "voi_proximity_spearman": {
+        "n_eval": 5779,
+        "tau_star": 0.03,
+        "constant_zero_voi": false,
+        "spearman_rho": 0.9097,
+        "p_two_sided": 0.0,
+        "pct_positive_voi": 98.32,
+        "spearman_rho_among_positive_voi": 0.9119
+      }
     },
     "ntuh_pre_arrest_sca_pi002": {
       "task_id": "ntuh_pre_arrest_sca_pi002",
@@ -4821,6 +5035,14 @@
             "ci95_high": 0.0,
             "p_two_sided": 1.0,
             "exact_tie": 1.0
+          },
+          "bu_all_m_cal_q_vs_stage1": {
+            "diff_mean": 0.5531,
+            "se": 0.5885,
+            "ci95_low": -0.5278,
+            "ci95_high": 1.7472,
+            "p_two_sided": 0.33737,
+            "exact_tie": 0.0
           }
         }
       },
@@ -5399,8 +5621,24 @@
           }
         }
       },
-      "elapsed_sec": 20.7
+      "elapsed_sec": 20.7,
+      "voi_proximity_spearman": {
+        "n_eval": 3651,
+        "tau_star": 0.05,
+        "constant_zero_voi": true,
+        "spearman_rho": null,
+        "p_two_sided": null,
+        "pct_positive_voi": 0.0,
+        "spearman_rho_among_positive_voi": null
+      }
     }
   },
-  "elapsed_sec": 833.7
+  "elapsed_sec": 833.7,
+  "noisy_z_xor_counterexample": {
+    "noise_sd": 0.35,
+    "stump_d1_cz_score_gain": 0.06491,
+    "stump_d1_logloss_gain": 0.20792,
+    "tree_d2_cz_score_gain": -0.02099,
+    "tree_d2_logloss_gain": -0.07855
+  }
 }

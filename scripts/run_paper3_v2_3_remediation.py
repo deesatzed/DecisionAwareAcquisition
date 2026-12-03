@@ -79,8 +79,10 @@ from decision_aware_acq.upca_v2_3_repairs import (
     channel_physical_presence_masks,
     compute_break_even_fee_multipliers,
     compute_escalation_exchange_summary,
+    compute_voi_proximity_spearman,
     exact_mcnemar_from_discordant,
     tune_boundary_uncertainty_q_on_cal,
+    xor_noisy_z_finite_capacity_counterexample,
 )
 from decision_aware_acq.upca_v2_core import (
     adjust_probs_for_target_prevalence,
@@ -486,13 +488,20 @@ def run_block5_v2_3() -> dict[str, Any]:
     mc_wcz = p500["mcnemar_top1_offset_vs_weighted_005"]
     mc_ipw = p500["mcnemar_top1_offset_vs_ipw_wht"]
     sp200 = v22["block1_synthetic_and_pilots"]["stanford_icu_200pilot_split_vs_crossfit_with_nulls"]
+    mon_prune_entry = next(
+        e
+        for e in v22["block2_common_panel_and_fee_sweep"]["tasks"]["mcmed_critical_icu_death"]["stage_b_scheduled_prune_log_tr0"]
+        if e["tested_drop"] == "ch_monitor_numerics_2h"
+    )
+    z_marg_mon = float(mon_prune_entry["z_marg"])
     pilot_reanalysis = {
         "metric_terminology": "full_training_set_concordance (pilot-to-full-D_train self-consistency of Stage-A ranking, not ground-truth causal oracle)",
         "full_d_train_top1_channel": v21["clinical"]["two_phase_efficiency_r15"]["oracle_top1_channel"],
+        "canonical_tr0_monitor_z_marg": z_marg_mon,
         "reconciliation_with_stage_b_pruning": (
             "ch_monitor_numerics_2h ranks #1 on full D_train by cost-normalized post-purchase Beta-KL score "
             "(low onboarding weight c=0.60), is selected by Stage-A in 10/10 splits and retained by Stage-B in "
-            "6/10 splits, but is pruned on canonical split r=0 (z_marg = +0.84 < z_0.90 = 1.282) once "
+            f"6/10 splits, but is pruned on canonical split r=0 (z_marg = {z_marg_mon:.3f} < z_0.90 = 1.282) once "
             "[ch_lab_renal_elyte, ch_lab_lactate_cardiac] are already in the pre-purchase VOI-routed panel."
         ),
         "mcnemar_500pilot_offset_vs_weighted_005": {
@@ -740,6 +749,10 @@ def run_block5_v2_3() -> dict[str, Any]:
                 y_te, *bu_traces["own_global_cmi_gbdt__cal_tuned_q"], p1_bag, 0.0,
                 clusters_te, contract, sample_weight=w_te, seed=515,
             ),
+            "bu_all_m_cal_q_vs_stage1": variable_cost_cluster_bootstrap_diff(
+                y_te, *bu_traces["own_all_m_gbdt__cal_tuned_q"], p1_bag, 0.0,
+                clusters_te, contract, sample_weight=w_te, seed=945,
+            ),
             "bu_upca_panel_vs_bu_global_cmi_matched_q": variable_cost_cluster_bootstrap_diff(
                 y_te, *bu_traces["upca_locked_fluid__matched_upca_q"],
                 *bu_traces["own_global_cmi_gbdt__matched_upca_q"],
@@ -942,6 +955,7 @@ def run_block5_v2_3() -> dict[str, Any]:
                 "arms": bu_summary,
                 "bootstraps_10k_patient_cluster": bu_boots,
             },
+            "voi_proximity_spearman": compute_voi_proximity_spearman(voi_up_bag, p1_bag, contract.tau_star),
             "break_even_and_14pt_fee_sweep": {
                 "break_even_summary": be_summary,
                 "sweep_0x_to_3x": sweep_14pt,
@@ -1003,6 +1017,22 @@ def run_block5_v2_3() -> dict[str, Any]:
             },
             ordered_tids,
         ),
+        "family_9_upca_vs_bu_all_m_cal_q": build_holm_family_table(
+            {tid: task_repairs[tid]["standalone_boundary_uncertainty_r10"]["bootstraps_10k_patient_cluster"]["upca_vs_bu_own_all_m_cal_q"]["p_two_sided"] for tid in ordered_tids},
+            ordered_tids,
+        ),
+        "family_10_upca_vs_bu_all_m_matched_q": build_holm_family_table(
+            {tid: task_repairs[tid]["standalone_boundary_uncertainty_r10"]["bootstraps_10k_patient_cluster"]["upca_vs_bu_own_all_m_matched_q"]["p_two_sided"] for tid in ordered_tids},
+            ordered_tids,
+        ),
+        "family_11_upca_vs_bu_offset_stage_a_cal_q": build_holm_family_table(
+            {tid: task_repairs[tid]["standalone_boundary_uncertainty_r10"]["bootstraps_10k_patient_cluster"]["upca_vs_bu_own_offset_stage_a_cal_q"]["p_two_sided"] for tid in ordered_tids},
+            ordered_tids,
+        ),
+        "family_12_bu_all_m_cal_q_vs_stage1": build_holm_family_table(
+            {tid: task_repairs[tid]["standalone_boundary_uncertainty_r10"]["bootstraps_10k_patient_cluster"]["bu_all_m_cal_q_vs_stage1"]["p_two_sided"] for tid in ordered_tids},
+            ordered_tids,
+        ),
     }
 
     # 4. Stanford ICU Escalation-Only VOI vs. Stage-1 Exchange Summary Across All 4 Thresholds (F5)
@@ -1019,9 +1049,10 @@ def run_block5_v2_3() -> dict[str, Any]:
     }
 
     out_b5 = {
-        "schema_version": "paper3_v2_3_0_block5_editorial_repairs",
+        "schema_version": "paper3_v2_3_1_block5_editorial_repairs",
         "cms_clfs_2026_cost_anchoring": _CMS_CLFS_2026_LEDGER(),
         "companion_provenance_and_novelty_delta": _COMPANION_PROVENANCE_DELTA(),
+        "noisy_z_xor_counterexample": xor_noisy_z_finite_capacity_counterexample(),
         "pilot_full_data_concordance_and_mcnemar": pilot_reanalysis,
         "holm_6task_multiplicity_families": holm_families,
         "stanford_icu_escalation_vs_stage1_exchange": esc_exchange,
@@ -1033,13 +1064,94 @@ def run_block5_v2_3() -> dict[str, Any]:
 
     merged_v23 = {
         **v22,
-        "schema_version": "paper3_v2_3_0_editorial_remediated_ledger",
+        "schema_version": "paper3_v2_3_1_editorial_remediated_ledger",
         "block5_v2_3_editorial_repairs": out_b5,
     }
     OUT_V23_JSON.write_text(json.dumps(merged_v23, indent=2))
-    print(f"\n=== [V2.3 BLOCK 5 + MERGE DONE in {time.time()-t0:.1f}s] -> {OUT_V23_JSON} ===", flush=True)
+    print(f"\n=== [V2.3.1 BLOCK 5 + MERGE DONE in {time.time()-t0:.1f}s] -> {OUT_V23_JSON} ===", flush=True)
+    return merged_v23
+
+
+def augment_existing_block5_v2_3_1() -> dict[str, Any]:
+    """Deterministic `< 5s` post-recheck updater (`N1, N3, N4`) operating on saved `v2.3.0` checkpoints."""
+    t0 = time.time()
+    v22 = json.loads(V22_JSON.read_text())
+    b5 = json.loads(BLOCK5_JSON.read_text())
+    tasks, _ = load_all_clinical_tasks()
+    tasks_by_id = {s["task_id"]: s for s in tasks}
+    ordered_tids = [s["task_id"] for s in tasks]
+
+    mon_prune_entry = next(
+        e
+        for e in v22["block2_common_panel_and_fee_sweep"]["tasks"]["mcmed_critical_icu_death"]["stage_b_scheduled_prune_log_tr0"]
+        if e["tested_drop"] == "ch_monitor_numerics_2h"
+    )
+    z_marg_mon = float(mon_prune_entry["z_marg"])
+    b5["pilot_full_data_concordance_and_mcnemar"]["canonical_tr0_monitor_z_marg"] = z_marg_mon
+    b5["pilot_full_data_concordance_and_mcnemar"]["reconciliation_with_stage_b_pruning"] = (
+        "ch_monitor_numerics_2h ranks #1 on full D_train by cost-normalized post-purchase Beta-KL score "
+        "(low onboarding weight c=0.60), is selected by Stage-A in 10/10 splits and retained by Stage-B in "
+        f"6/10 splits, but is pruned on canonical split r=0 (z_marg = {z_marg_mon:.3f} < z_0.90 = 1.282) once "
+        "[ch_lab_renal_elyte, ch_lab_lactate_cardiac] are already in the pre-purchase VOI-routed panel."
+    )
+    b5["noisy_z_xor_counterexample"] = xor_noisy_z_finite_capacity_counterexample()
+
+    for tid in ordered_tids:
+        spec = tasks_by_id[tid]
+        te = spec["df"][spec["df"]["split"] == "test"].reset_index(drop=True)
+        cl_te = te[spec["cluster_col"]].to_numpy()
+        z_tr = np.load(SCRATCH_TRACE_DIR / f"{tid}.npz")
+        y_te = z_tr["y_te"].astype(int)
+        w_te = z_tr["w_te"] if spec["pi_override"] is not None else None
+        p1_bag = z_tr["p1_bag_te"]
+        voi_up_bag = z_tr["voi_up_bag"]
+
+        t_rep = b5["tasks"][tid]
+        t_rep["voi_proximity_spearman"] = compute_voi_proximity_spearman(voi_up_bag, p1_bag, spec["contract"].tau_star)
+        arm_allm = t_rep["standalone_boundary_uncertainty_r10"]["arms"]["own_all_m_gbdt__cal_tuned_q"]
+        qf = float(arm_allm["target_q_fraction"])
+        cp = float(arm_allm["panel_cost_cfp"])
+        qm = boundary_uncertainty_mask(p1_bag, spec["contract"].tau_star, qf) if arm_allm["panel"] else np.zeros(len(te), dtype=bool)
+        pr_allm = np.where(qm, z_tr["p2_all_gbdt_bag"], p1_bag)
+        cv_allm = qm.astype(float) * cp
+        t_rep["standalone_boundary_uncertainty_r10"]["bootstraps_10k_patient_cluster"]["bu_all_m_cal_q_vs_stage1"] = (
+            variable_cost_cluster_bootstrap_diff(
+                y_te, pr_allm, cv_allm, p1_bag, 0.0, cl_te, spec["contract"], sample_weight=w_te, seed=945
+            )
+        )
+
+    fams = b5["holm_6task_multiplicity_families"]
+    fams["family_9_upca_vs_bu_all_m_cal_q"] = build_holm_family_table(
+        {tid: b5["tasks"][tid]["standalone_boundary_uncertainty_r10"]["bootstraps_10k_patient_cluster"]["upca_vs_bu_own_all_m_cal_q"]["p_two_sided"] for tid in ordered_tids},
+        ordered_tids,
+    )
+    fams["family_10_upca_vs_bu_all_m_matched_q"] = build_holm_family_table(
+        {tid: b5["tasks"][tid]["standalone_boundary_uncertainty_r10"]["bootstraps_10k_patient_cluster"]["upca_vs_bu_own_all_m_matched_q"]["p_two_sided"] for tid in ordered_tids},
+        ordered_tids,
+    )
+    fams["family_11_upca_vs_bu_offset_stage_a_cal_q"] = build_holm_family_table(
+        {tid: b5["tasks"][tid]["standalone_boundary_uncertainty_r10"]["bootstraps_10k_patient_cluster"]["upca_vs_bu_own_offset_stage_a_cal_q"]["p_two_sided"] for tid in ordered_tids},
+        ordered_tids,
+    )
+    fams["family_12_bu_all_m_cal_q_vs_stage1"] = build_holm_family_table(
+        {tid: b5["tasks"][tid]["standalone_boundary_uncertainty_r10"]["bootstraps_10k_patient_cluster"]["bu_all_m_cal_q_vs_stage1"]["p_two_sided"] for tid in ordered_tids},
+        ordered_tids,
+    )
+    b5["schema_version"] = "paper3_v2_3_1_block5_editorial_repairs"
+    BLOCK5_JSON.write_text(json.dumps(b5, indent=2))
+
+    merged_v23 = {
+        **v22,
+        "schema_version": "paper3_v2_3_1_editorial_remediated_ledger",
+        "block5_v2_3_editorial_repairs": b5,
+    }
+    OUT_V23_JSON.write_text(json.dumps(merged_v23, indent=2))
+    print(f"=== [V2.3.1 FAST AUGMENT DONE in {time.time()-t0:.2f}s] -> {OUT_V23_JSON} ===", flush=True)
     return merged_v23
 
 
 if __name__ == "__main__":
-    run_block5_v2_3()
+    if "--fast-v2-3-1" in sys.argv:
+        augment_existing_block5_v2_3_1()
+    else:
+        run_block5_v2_3()

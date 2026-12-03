@@ -21,11 +21,18 @@ from __future__ import annotations
 
 from typing import Any
 
+import lightgbm as lgb
 import numpy as np
 import pandas as pd
-from scipy.stats import binomtest, fisher_exact
+from scipy.stats import binomtest, fisher_exact, spearmanr
 
-from collision_zone.three_predicates import ChannelDef, ClinicalContract, holm_adjust
+from collision_zone.three_predicates import (
+    ChannelDef,
+    ClinicalContract,
+    holm_adjust,
+    log_likelihood_score,
+    schervish_collision_proper_score,
+)
 from decision_aware_acq.upca_v2_2_repairs import (
     ChannelCostSchedule,
     boundary_uncertainty_mask,
@@ -285,7 +292,7 @@ def exact_mcnemar_from_discordant(n10: int, n01: int) -> float:
     return float(binomtest(int(n10), tot, 0.5, alternative="two-sided").pvalue)
 
 
-def build_holm_family_table(raw_p_by_task: dict[str, float], ordered_task_ids: list[str]) -> dict[str, dict[str, float]]:
+def build_holm_family_table(raw_p_by_task: dict[str, float], ordered_task_ids: list[str]) -> dict[str, dict[str, Any]]:
     """Apply Holm (1979) step-down multiplicity adjustment across the 6 clinical tasks."""
     raw_list = [float(raw_p_by_task[tid]) for tid in ordered_task_ids]
     adj_list = holm_adjust(raw_list)
@@ -296,4 +303,111 @@ def build_holm_family_table(raw_p_by_task: dict[str, float], ordered_task_ids: l
             "survives_alpha_005": bool(float(adj_list[i]) < 0.05),
         }
         for i, tid in enumerate(ordered_task_ids)
+    }
+
+
+def compute_voi_proximity_spearman(
+    voi_te: np.ndarray,
+    p1_te: np.ndarray,
+    tau_star: float,
+) -> dict[str, Any]:
+    """Compute Spearman rank correlation between `d_i = VOI_i` and `-|p_{1,i} - tau*|` (`v2.3.1` N4)."""
+    v = np.asarray(voi_te, dtype=float)
+    p1 = np.asarray(p1_te, dtype=float)
+    prox = -np.abs(p1 - float(tau_star))
+    if v.size == 0 or float(np.std(v)) <= 1e-15:
+        return {
+            "n_eval": int(v.size),
+            "tau_star": round(float(tau_star), 4),
+            "constant_zero_voi": True,
+            "spearman_rho": None,
+            "p_two_sided": None,
+            "pct_positive_voi": 0.0,
+            "spearman_rho_among_positive_voi": None,
+        }
+    rho_all, p_all = spearmanr(v, prox)
+    pos = v > 0.0
+    if int(np.sum(pos)) >= 3 and float(np.std(v[pos])) > 1e-15:
+        rho_pos, _ = spearmanr(v[pos], prox[pos])
+        rho_pos_out: float | None = round(float(rho_pos), 4)
+    else:
+        rho_pos_out = None
+    return {
+        "n_eval": int(v.size),
+        "tau_star": round(float(tau_star), 4),
+        "constant_zero_voi": False,
+        "spearman_rho": round(float(rho_all), 4),
+        "p_two_sided": float(p_all),
+        "pct_positive_voi": round(100.0 * float(np.mean(pos)), 2),
+        "spearman_rho_among_positive_voi": rho_pos_out,
+    }
+
+
+def xor_noisy_z_finite_capacity_counterexample(
+    n_samples: int = 2400,
+    seed: int = 13,
+    noise_sd: float = 0.35,
+    tau_star: float = 0.25,
+    kappa: float = 12.0,
+) -> dict[str, float]:
+    """Non-trivial noisy-`Z` finite-capacity `XOR` counterexample (`v2.3.1` N3c).
+
+    Generates `X1, X2 ~ iid Bern(0.5)`, `Y | (X1, X2) ~ Bern(0.10 + 0.70*(X1 xor X2))`, and
+    `Z = (X1 xor X2) + eps_Z` with `eps_Z ~ N(0, noise_sd^2)` independent of `(X1, X2, Y)`.
+    Thus `Z != Y` (`P(Z == Y) == 0`) and `Z perp Y | (X1, X2)` (`I(Y; Z | X1, X2) == 0` identically),
+    yet depth-1 GBDT stumps gain strictly positive held-out Schervish/log-loss score from `Z`
+    whereas depth-2 GBDT trees (which can represent `X1 xor X2` directly) do not.
+    """
+    rng = np.random.default_rng(seed)
+    x1 = rng.integers(0, 2, size=n_samples)
+    x2 = rng.integers(0, 2, size=n_samples)
+    parity = x1 ^ x2
+    p_true = np.where(parity == 1, 0.80, 0.10)
+    y = rng.binomial(1, p_true).astype(int)
+    z_noisy = parity.astype(float) + rng.normal(0.0, float(noise_sd), size=n_samples)
+
+    half = n_samples // 2
+    xb_tr, xb_te = np.column_stack([x1[:half], x2[:half]]), np.column_stack([x1[half:], x2[half:]])
+    xz_tr = np.column_stack([xb_tr, z_noisy[:half]])
+    xz_te = np.column_stack([xb_te, z_noisy[half:]])
+    y_tr, y_te = y[:half], y[half:]
+
+    stump_b = lgb.LGBMClassifier(
+        n_estimators=40, max_depth=1, num_leaves=2, learning_rate=0.1, random_state=seed, verbose=-1
+    ).fit(xb_tr, y_tr)
+    stump_z = lgb.LGBMClassifier(
+        n_estimators=40, max_depth=1, num_leaves=2, learning_rate=0.1, random_state=seed, verbose=-1
+    ).fit(xz_tr, y_tr)
+    pb_d1 = np.clip(stump_b.predict_proba(xb_te)[:, 1], 1e-6, 1.0 - 1e-6)
+    pz_d1 = np.clip(stump_z.predict_proba(xz_te)[:, 1], 1e-6, 1.0 - 1e-6)
+    cz_d1 = float(
+        np.mean(
+            schervish_collision_proper_score(y_te, pz_d1, tau_star, kappa=kappa)
+            - schervish_collision_proper_score(y_te, pb_d1, tau_star, kappa=kappa)
+        )
+    )
+    ll_d1 = float(np.mean(log_likelihood_score(y_te, pz_d1) - log_likelihood_score(y_te, pb_d1)))
+
+    tree_b = lgb.LGBMClassifier(
+        n_estimators=40, max_depth=2, num_leaves=4, learning_rate=0.1, random_state=seed, verbose=-1
+    ).fit(xb_tr, y_tr)
+    tree_z = lgb.LGBMClassifier(
+        n_estimators=40, max_depth=2, num_leaves=4, learning_rate=0.1, random_state=seed, verbose=-1
+    ).fit(xz_tr, y_tr)
+    pb_d2 = np.clip(tree_b.predict_proba(xb_te)[:, 1], 1e-6, 1.0 - 1e-6)
+    pz_d2 = np.clip(tree_z.predict_proba(xz_te)[:, 1], 1e-6, 1.0 - 1e-6)
+    cz_d2 = float(
+        np.mean(
+            schervish_collision_proper_score(y_te, pz_d2, tau_star, kappa=kappa)
+            - schervish_collision_proper_score(y_te, pb_d2, tau_star, kappa=kappa)
+        )
+    )
+    ll_d2 = float(np.mean(log_likelihood_score(y_te, pz_d2) - log_likelihood_score(y_te, pb_d2)))
+
+    return {
+        "noise_sd": float(noise_sd),
+        "stump_d1_cz_score_gain": round(cz_d1, 5),
+        "stump_d1_logloss_gain": round(ll_d1, 5),
+        "tree_d2_cz_score_gain": round(cz_d2, 5),
+        "tree_d2_logloss_gain": round(ll_d2, 5),
     }

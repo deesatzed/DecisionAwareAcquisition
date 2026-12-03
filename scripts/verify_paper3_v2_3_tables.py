@@ -59,8 +59,22 @@ def verify_all_paper3_v2_3_ledgers(
     assert len(cms["cpt_anchors"]) >= 8
     checks_run += 3
 
-    # 2. McNemar discordant pair conservation (F7 + Proposed Check 1)
+    # 2. McNemar discordant pair conservation & Stage-B `z_marg` consistency (F7 + N3a/N3c)
     mc = b5["pilot_full_data_concordance_and_mcnemar"]
+    mon_entry = next(
+        e
+        for e in d["block2_common_panel_and_fee_sweep"]["tasks"]["mcmed_critical_icu_death"][
+            "stage_b_scheduled_prune_log_tr0"
+        ]
+        if e["tested_drop"] == "ch_monitor_numerics_2h"
+    )
+    assert abs(float(mc["canonical_tr0_monitor_z_marg"]) - float(mon_entry["z_marg"])) <= 1e-6
+    assert abs(float(mc["canonical_tr0_monitor_z_marg"]) - 1.115) <= 1e-6
+    xor_nz = b5["noisy_z_xor_counterexample"]
+    assert float(xor_nz["stump_d1_cz_score_gain"]) > 0.04
+    assert float(xor_nz["stump_d1_logloss_gain"]) > 0.15
+    assert float(xor_nz["tree_d2_cz_score_gain"]) <= 0.0
+    checks_run += 5
     for mkey in ("mcnemar_500pilot_offset_vs_weighted_005", "mcnemar_500pilot_offset_vs_ipw_wht"):
         mobj = mc[mkey]
         tot = (
@@ -74,7 +88,7 @@ def verify_all_paper3_v2_3_ledgers(
         assert 0.0 < float(mobj["exact_binomial_p_two_sided"]) < 1e-10
         checks_run += 3
 
-    # 3. 6-Task Holm Multiplicity Families (F2)
+    # 3. 6-Task Holm Multiplicity Families (F2 + N1)
     ordered_tids = [
         "mcmed_critical_icu_death",
         "mcmed_hospital_admission",
@@ -84,7 +98,7 @@ def verify_all_paper3_v2_3_ledgers(
         "ntuh_pre_arrest_sca_pi002",
     ]
     fams = b5["holm_6task_multiplicity_families"]
-    assert len(fams) >= 8
+    assert len(fams) >= 12
     for fname, fdict in fams.items():
         raw_ps = [float(fdict[tid]["p_raw"]) for tid in ordered_tids]
         recomp = holm_adjust(raw_ps)
@@ -93,13 +107,21 @@ def verify_all_paper3_v2_3_ledgers(
             assert bool(fdict[tid]["survives_alpha_005"]) == (float(fdict[tid]["p_holm_6task"]) < 0.05)
             checks_run += 2
 
-    # Verify primary F2 claim: Admission survives Holm vs Stage-1 (0.0048), BWH Revasc does not (0.091)
+    # Verify primary F2 & N1 claims: Admission survives Holm vs Stage-1 across UPCA, BU-Own, and BU-All-M;
+    # UPCA vs BU-All-M ties on all 6 tasks (p_Holm == 1.0)
     f1_s1 = fams["family_1_primary_upca_vs_stage1"]
     assert f1_s1["mcmed_hospital_admission"]["survives_alpha_005"] is True
     assert f1_s1["bwh_stent_cabg_010_ecg_only"]["survives_alpha_005"] is False
     f2_all = fams["family_2_upca_vs_full_100pct_all_m"]
     assert f2_all["ntuh_pre_arrest_sca_pi002"]["survives_alpha_005"] is False
-    checks_run += 3
+    f7_bu_s1 = fams["family_7_bu_own_global_cmi_cal_q_vs_stage1"]
+    assert f7_bu_s1["mcmed_hospital_admission"]["survives_alpha_005"] is True
+    f9_allm = fams["family_9_upca_vs_bu_all_m_cal_q"]
+    assert all(f9_allm[tid]["survives_alpha_005"] is False for tid in ordered_tids)
+    f12_allm_s1 = fams["family_12_bu_all_m_cal_q_vs_stage1"]
+    assert f12_allm_s1["mcmed_hospital_admission"]["survives_alpha_005"] is True
+    assert all(f12_allm_s1[tid]["survives_alpha_005"] is False for tid in ordered_tids if tid != "mcmed_hospital_admission")
+    checks_run += 7
 
     # 4. Escalation-Only VOI vs Stage-1 Exchange Ledger (F5)
     esc_ex = b5["stanford_icu_escalation_vs_stage1_exchange"]
@@ -145,7 +167,15 @@ def verify_all_paper3_v2_3_ledgers(
             overhead_share=cs_meta["overhead_share"],
         )
 
-        # F3: Standalone BU arms
+        # F3 + N4: Standalone BU arms & VOI-vs-proximity Spearman rank correlation
+        sp_obj = tr_t["voi_proximity_spearman"]
+        if tid == "ntuh_pre_arrest_sca_pi002":
+            assert sp_obj["constant_zero_voi"] is True and sp_obj["spearman_rho"] is None
+        else:
+            assert sp_obj["constant_zero_voi"] is False
+            assert 0.65 <= float(sp_obj["spearman_rho"]) <= 1.0
+        checks_run += 2
+
         bu_arms = tr_t["standalone_boundary_uncertainty_r10"]["arms"]
         for bkey, bobj in bu_arms.items():
             exp_c = sched.panel_cost_cfp(bobj["panel"])
