@@ -1,6 +1,6 @@
-# Deterministic Random-Seed & Constants Provenance Manifest (`DecisionAwareAcquisition` `v2.3.1`)
+# Deterministic Random-Seed & Constants Provenance Manifest (`DecisionAwareAcquisition` `v2.3.2`)
 
-All stochastic evaluations, two-phase stratified pilot draws, disjoint `50/50` split-pilot confirmations, patient-grouped repeated development splits, synthetic operating-envelope sweeps, standalone `Boundary Uncertainty` calibration-slice query-rate sweeps, indicator-free complete-availability refits, and `10,000`-replicate patient-cluster bootstraps in `DecisionAwareAcquisition` (`v2.3.1`, immutable computational commit `ba32132`) use explicit `numpy.random.default_rng(seed)` streams with zero unseeded global randomness.
+All stochastic evaluations, two-phase stratified pilot draws, disjoint `50/50` split-pilot confirmations, patient-grouped repeated development splits, synthetic operating-envelope sweeps, standalone `Boundary Uncertainty` calibration-slice query-rate sweeps, indicator-free complete-availability refits, and `10,000`-replicate patient-cluster bootstraps in `DecisionAwareAcquisition` (`v2.3.2`, manuscript-only polish on immutable computational commit `ba32132`) use explicit `numpy.random.default_rng(seed)` streams with zero unseeded global randomness.
 
 ## 1. Provenance Separation: Upstream Commit `8c8c4c8` vs. Post-Hoc Methodological Evaluations
 

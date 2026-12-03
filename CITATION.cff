@@ -2,11 +2,11 @@ cff-version: 1.2.0
 message: "If you use DecisionAwareAcquisition in your research, please cite it using the metadata below."
 type: software
 title: "Threshold-Aware Selective Feature Acquisition: Offset-Adjusted Two-Phase Pilots and a Retrospective Multi-Site ED Evaluation"
-version: "2.3.1"
+version: "2.3.2"
 date-released: "2026-12-03"
 license: MIT
 repository-code: "https://github.com/deesatzed/DecisionAwareAcquisition"
-url: "https://github.com/deesatzed/DecisionAwareAcquisition/releases/tag/v2.3.1"
+url: "https://github.com/deesatzed/DecisionAwareAcquisition/releases/tag/v2.3.2"
 authors:
   - family-names: "Satz"
     given-names: "Wayne A."
