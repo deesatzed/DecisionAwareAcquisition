@@ -1,0 +1,5406 @@
+{
+  "schema_version": "paper3_v2_3_0_block5_editorial_repairs",
+  "cms_clfs_2026_cost_anchoring": {
+    "source_note": "Illustrative decision-analytic cost anchoring against 2026 CMS Clinical Laboratory Fee Schedule (CLFS) and Physician Fee Schedule (PFS) national payment midpoints plus acute-care nursing/phlebotomy turnaround burden; primary evaluations sweep 0.0x-3.0x multipliers.",
+    "implied_false_positive_cost_range_usd": [
+      500.0,
+      1500.0
+    ],
+    "reference_fee_usd_equivalent_at_c_query_0020_to_0030": [
+      10.0,
+      45.0
+    ],
+    "cpt_anchors": [
+      {
+        "channel": "ch_lab_cbc",
+        "cpt": "85025",
+        "cms_2026_usd": 7.77,
+        "ed_tat_min": "30-45"
+      },
+      {
+        "channel": "ch_lab_renal_elyte",
+        "cpt": "80053",
+        "cms_2026_usd": 10.56,
+        "ed_tat_min": "35-60"
+      },
+      {
+        "channel": "ch_lab_lactate_cardiac",
+        "cpt": "83605+84484 (+83880)",
+        "cms_2026_usd": 20.48,
+        "ed_tat_min": "30-60"
+      },
+      {
+        "channel": "ch_lab_lft_coag",
+        "cpt": "80076+85610",
+        "cms_2026_usd": 12.11,
+        "ed_tat_min": "40-65"
+      },
+      {
+        "channel": "ch_rads_2h",
+        "cpt": "71045",
+        "cms_2026_usd": 19.5,
+        "ed_tat_min": "45-90"
+      },
+      {
+        "channel": "ch_monitor_numerics_2h",
+        "cpt": "Bedside telemetry stream",
+        "cms_2026_usd": 6.0,
+        "ed_tat_min": "Continuous <=120"
+      },
+      {
+        "channel": "ch_cdw_prior_pmh / meds",
+        "cpt": "EHR/CDW FHIR query",
+        "cms_2026_usd": 2.0,
+        "ed_tat_min": "<1 (chart review 2-5)"
+      },
+      {
+        "channel": "BWH / NTUH ECG channels",
+        "cpt": "93000 waveform feature compute",
+        "cms_2026_usd": 13.3,
+        "ed_tat_min": "<5 post-ECG"
+      }
+    ]
+  },
+  "companion_provenance_and_novelty_delta": {
+    "zero_clinical_cohort_overlap_verified": true,
+    "papers": [
+      {
+        "citation_key": "satz2026pilot",
+        "short_name": "Paper 1 (imboreceipt v2.2.1)",
+        "cohorts_touched": "UCI Diabetes 130-US Hospitals + 5 OpenML tabular classification benchmarks (120 splits; 0 Stanford/BWH/NTUH visits)",
+        "distinct_scope": "Two-phase stratified pilot variance vs. collinear twin-channel redundancy under global log-likelihood / AUPRC TOST."
+      },
+      {
+        "citation_key": "satz2026collision",
+        "short_name": "Paper 2 (collision-zone-ed v2.3.1; upstream constants commit 8c8c4c8 on 2026-11-22)",
+        "cohorts_touched": "PhysioNet-2019 ICU Sepsis (BIDMC 19,972 + Emory 19,696) and Yale 3-campus ED Admission (560,486; total 600,154 visits; 0 Stanford/BWH/NTUH visits)",
+        "distinct_scope": "Introduces Buja-Schervish Beta-KL proper scoring, High-Signal FP Neyman allocation, FluidCollisionBackboneClassifier, Common-Panel Bagged VOI, and CfBH alert-governance failure modes."
+      },
+      {
+        "citation_key": "this_manuscript_v2_3_0",
+        "short_name": "Paper 3 (DecisionAwareAcquisition v2.3.0)",
+        "cohorts_touched": "Stanford MC-MED 2h ED (89,395; 51,736 discharged subset), BWH ED-ECG (51,158), and NTUH Arrest-ECG (16,771 + 818 post-ROSC; total 157,324 unique primary visits)",
+        "distinct_scope": "(1) Breslow-Cain log-odds offsets in unweighted boosted-tree two-phase pilots (Prop. 4; 87.4% vs. 73.8% full-data concordance across 500 pilots; -34.5% slope variance vs. IPW); (2) Pre-purchase identifiability separation & Stage-B OOF policy screening (Prop. 5; 4,600 synthetic runs); (3) Routed-AUPRC rank inversion & skipped-case bounds (Props. 2-3); (4) Standalone Boundary Uncertainty vs. VOI routing decoupling, 0x-3x break-even fee analysis, per-channel availability / complete-case deconfounding, and unlabeled Saerens EM rare-event divergence."
+      }
+    ]
+  },
+  "pilot_full_data_concordance_and_mcnemar": {
+    "metric_terminology": "full_training_set_concordance (pilot-to-full-D_train self-consistency of Stage-A ranking, not ground-truth causal oracle)",
+    "full_d_train_top1_channel": "ch_monitor_numerics_2h",
+    "reconciliation_with_stage_b_pruning": "ch_monitor_numerics_2h ranks #1 on full D_train by cost-normalized post-purchase Beta-KL score (low onboarding weight c=0.60), is selected by Stage-A in 10/10 splits and retained by Stage-B in 6/10 splits, but is pruned on canonical split r=0 (z_marg = +0.84 < z_0.90 = 1.282) once [ch_lab_renal_elyte, ch_lab_lactate_cardiac] are already in the pre-purchase VOI-routed panel.",
+    "mcnemar_500pilot_offset_vs_weighted_005": {
+      "n_pilots": 500,
+      "offset_k": 437,
+      "weighted_k": 369,
+      "both_concordant_n11": 352,
+      "offset_only_b_n10": 85,
+      "weighted_only_c_n01": 17,
+      "neither_n00": 46,
+      "exact_binomial_p_two_sided": 4.698103109444034e-12
+    },
+    "mcnemar_500pilot_offset_vs_ipw_wht": {
+      "n_pilots": 500,
+      "offset_k": 437,
+      "ipw_k": 338,
+      "both_concordant_n11": 329,
+      "offset_only_b_n10": 108,
+      "ipw_only_c_n01": 9,
+      "neither_n00": 54,
+      "exact_binomial_p_two_sided": 1.0825801034098942e-22
+    },
+    "split_pilot_200_discordant_summary": {
+      "top1_cf_vs_split50": {
+        "n_pilots": 200,
+        "rate_a": 0.82,
+        "rate_b": 0.61,
+        "diff_rate": 0.21,
+        "diff_ci95": [
+          0.13,
+          0.29
+        ],
+        "a_only_n10": 59,
+        "b_only_n01": 17,
+        "mcnemar_p_two_sided": 1e-06,
+        "exact_binomial_p_two_sided": 1.3968718113140028e-06
+      },
+      "bundle_cf_vs_split50": {
+        "n_pilots": 200,
+        "rate_a": 0.915,
+        "rate_b": 0.485,
+        "diff_rate": 0.43,
+        "diff_ci95": [
+          0.35,
+          0.51
+        ],
+        "a_only_n10": 93,
+        "b_only_n01": 7,
+        "mcnemar_p_two_sided": 0.0,
+        "exact_binomial_p_two_sided": 2.726143732806038e-20
+      }
+    }
+  },
+  "holm_6task_multiplicity_families": {
+    "family_1_primary_upca_vs_stage1": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.75812,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.0008,
+        "p_holm_6task": 0.0048,
+        "survives_alpha_005": true
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.06419,
+        "p_holm_6task": 0.25676,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.13679,
+        "p_holm_6task": 0.41037,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.0182,
+        "p_holm_6task": 0.091,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 1.0,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      }
+    },
+    "family_2_upca_vs_full_100pct_all_m": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.0002,
+        "p_holm_6task": 0.0012,
+        "survives_alpha_005": true
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.0002,
+        "p_holm_6task": 0.0012,
+        "survives_alpha_005": true
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.59814,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.43256,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.53815,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 0.0208,
+        "p_holm_6task": 0.0832,
+        "survives_alpha_005": false
+      }
+    },
+    "family_3_upca_vs_bu_own_global_cmi_cal_q": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.90871,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.52395,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.25297,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.11999,
+        "p_holm_6task": 0.71994,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.76372,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 1.0,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      }
+    },
+    "family_4_upca_vs_bu_own_global_cmi_matched_q": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.9687,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.53455,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.35096,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.64094,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.84772,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 1.0,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      }
+    },
+    "family_5_upca_vs_bu_upca_panel_matched_q": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.28737,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.69413,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.12939,
+        "p_holm_6task": 0.77634,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.41916,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.26837,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 1.0,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      }
+    },
+    "family_6_upca_vs_global_cmi_gbdt": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.76832,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.44976,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.27957,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.70513,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.47495,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 1.0,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      }
+    },
+    "family_7_bu_own_global_cmi_cal_q_vs_stage1": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.84592,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.0064,
+        "p_holm_6task": 0.0384,
+        "survives_alpha_005": true
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.022,
+        "p_holm_6task": 0.102,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.0204,
+        "p_holm_6task": 0.102,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.0294,
+        "p_holm_6task": 0.102,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 1.0,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      }
+    },
+    "family_8_heldout_all_locked_present_upca_vs_stage1": {
+      "mcmed_critical_icu_death": {
+        "p_raw": 0.33217,
+        "p_holm_6task": 0.66434,
+        "survives_alpha_005": false
+      },
+      "mcmed_hospital_admission": {
+        "p_raw": 0.0018,
+        "p_holm_6task": 0.0108,
+        "survives_alpha_005": true
+      },
+      "mcmed_bounce72_admit_2h": {
+        "p_raw": 0.0494,
+        "p_holm_6task": 0.1976,
+        "survives_alpha_005": false
+      },
+      "bwh_death_030_ecg_only": {
+        "p_raw": 0.13099,
+        "p_holm_6task": 0.39297,
+        "survives_alpha_005": false
+      },
+      "bwh_stent_cabg_010_ecg_only": {
+        "p_raw": 0.0186,
+        "p_holm_6task": 0.093,
+        "survives_alpha_005": false
+      },
+      "ntuh_pre_arrest_sca_pi002": {
+        "p_raw": 1.0,
+        "p_holm_6task": 1.0,
+        "survives_alpha_005": false
+      }
+    }
+  },
+  "stanford_icu_escalation_vs_stage1_exchange": {
+    "tau_0.03": {
+      "tau": 0.03,
+      "indifference_fp_per_tp": 32.33,
+      "tp_stage1": 156,
+      "tp_escalation_only": 163,
+      "extra_tp_caught": 7,
+      "fp_stage1": 1609,
+      "fp_escalation_only": 1772,
+      "extra_fp_incurred": 163,
+      "realized_fp_per_extra_tp": 23.29,
+      "nb_stage1": 10.131,
+      "nb_escalation_only": 10.258,
+      "boot_escalation_minus_stage1": {
+        "diff_mean": 0.1267,
+        "se": 0.2561,
+        "ci95_low": -0.3265,
+        "ci95_high": 0.656,
+        "p_two_sided": 0.66173,
+        "exact_tie": 0.0
+      }
+    },
+    "tau_0.05": {
+      "tau": 0.05,
+      "indifference_fp_per_tp": 19.0,
+      "tp_stage1": 147,
+      "tp_escalation_only": 156,
+      "extra_tp_caught": 9,
+      "fp_stage1": 1025,
+      "fp_escalation_only": 1229,
+      "extra_fp_incurred": 204,
+      "realized_fp_per_extra_tp": 22.67,
+      "nb_stage1": 8.874,
+      "nb_escalation_only": 8.514,
+      "boot_escalation_minus_stage1": {
+        "diff_mean": -0.3596,
+        "se": 0.2977,
+        "ci95_low": -0.8927,
+        "ci95_high": 0.2723,
+        "p_two_sided": 0.23558,
+        "exact_tie": 0.0
+      }
+    },
+    "tau_0.08": {
+      "tau": 0.08,
+      "indifference_fp_per_tp": 11.5,
+      "tp_stage1": 119,
+      "tp_escalation_only": 139,
+      "extra_tp_caught": 20,
+      "fp_stage1": 595,
+      "fp_escalation_only": 780,
+      "extra_fp_incurred": 185,
+      "realized_fp_per_extra_tp": 9.25,
+      "nb_stage1": 6.414,
+      "nb_escalation_only": 6.35,
+      "boot_escalation_minus_stage1": {
+        "diff_mean": -0.0642,
+        "se": 0.4471,
+        "ci95_low": -0.8918,
+        "ci95_high": 0.8705,
+        "p_two_sided": 0.86271,
+        "exact_tie": 0.0
+      }
+    },
+    "tau_0.10": {
+      "tau": 0.1,
+      "indifference_fp_per_tp": 9.0,
+      "tp_stage1": 101,
+      "tp_escalation_only": 127,
+      "extra_tp_caught": 26,
+      "fp_stage1": 449,
+      "fp_escalation_only": 599,
+      "extra_fp_incurred": 150,
+      "realized_fp_per_extra_tp": 5.77,
+      "nb_stage1": 4.874,
+      "nb_escalation_only": 5.152,
+      "boot_escalation_minus_stage1": {
+        "diff_mean": 0.2777,
+        "se": 0.5162,
+        "ci95_low": -0.7073,
+        "ci95_high": 1.3144,
+        "p_two_sided": 0.61734,
+        "exact_tie": 0.0
+      }
+    }
+  },
+  "tasks": {
+    "mcmed_critical_icu_death": {
+      "task_id": "mcmed_critical_icu_death",
+      "label": "1. Stanford ICU/Death (<=2h)",
+      "standalone_boundary_uncertainty_r10": {
+        "arms": {
+          "own_global_cmi_gbdt__cal_tuned_q": {
+            "panel": [
+              "ch_monitor_numerics_2h",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.03754,
+            "target_q_fraction": 0.196,
+            "realized_query_rate": 0.196,
+            "mean_cost_cfp": 0.00736,
+            "nb_bagged": 8.9636
+          },
+          "own_global_cmi_gbdt__matched_upca_q": {
+            "panel": [
+              "ch_monitor_numerics_2h",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.03754,
+            "target_q_fraction": 0.1908,
+            "realized_query_rate": 0.1908,
+            "mean_cost_cfp": 0.00716,
+            "nb_bagged": 8.9838
+          },
+          "own_global_cmi_gbdt__fixed_20pct_q": {
+            "panel": [
+              "ch_monitor_numerics_2h",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.03754,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00751,
+            "nb_bagged": 8.9557
+          },
+          "own_offset_stage_a_fluid__cal_tuned_q": {
+            "panel": [
+              "ch_lab_renal_elyte",
+              "ch_monitor_numerics_2h",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.03754,
+            "target_q_fraction": 0.238,
+            "realized_query_rate": 0.238,
+            "mean_cost_cfp": 0.00894,
+            "nb_bagged": 9.0863
+          },
+          "own_offset_stage_a_fluid__matched_upca_q": {
+            "panel": [
+              "ch_lab_renal_elyte",
+              "ch_monitor_numerics_2h",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.03754,
+            "target_q_fraction": 0.1908,
+            "realized_query_rate": 0.1908,
+            "mean_cost_cfp": 0.00716,
+            "nb_bagged": 8.9738
+          },
+          "own_offset_stage_a_fluid__fixed_20pct_q": {
+            "panel": [
+              "ch_lab_renal_elyte",
+              "ch_monitor_numerics_2h",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.03754,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00751,
+            "nb_bagged": 8.9457
+          },
+          "own_all_m_gbdt__cal_tuned_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds",
+              "ch_lab_cbc",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_lft_coag",
+              "ch_rads_2h",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.08288,
+            "target_q_fraction": 0.138,
+            "realized_query_rate": 0.138,
+            "mean_cost_cfp": 0.01144,
+            "nb_bagged": 9.0049
+          },
+          "own_all_m_gbdt__matched_upca_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds",
+              "ch_lab_cbc",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_lft_coag",
+              "ch_rads_2h",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.08288,
+            "target_q_fraction": 0.1908,
+            "realized_query_rate": 0.1908,
+            "mean_cost_cfp": 0.01581,
+            "nb_bagged": 8.6841
+          },
+          "own_all_m_gbdt__fixed_20pct_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds",
+              "ch_lab_cbc",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_lft_coag",
+              "ch_rads_2h",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.08288,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.01657,
+            "nb_bagged": 8.6291
+          },
+          "upca_locked_fluid__cal_tuned_q": {
+            "panel": [
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.03079,
+            "target_q_fraction": 0.19,
+            "realized_query_rate": 0.19,
+            "mean_cost_cfp": 0.00585,
+            "nb_bagged": 8.8472
+          },
+          "upca_locked_fluid__matched_upca_q": {
+            "panel": [
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.03079,
+            "target_q_fraction": 0.1908,
+            "realized_query_rate": 0.1908,
+            "mean_cost_cfp": 0.00588,
+            "nb_bagged": 8.8408
+          },
+          "upca_locked_fluid__fixed_20pct_q": {
+            "panel": [
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.03079,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00616,
+            "nb_bagged": 8.816
+          }
+        },
+        "bootstraps_10k_patient_cluster": {
+          "upca_vs_bu_own_global_cmi_cal_q": {
+            "diff_mean": 0.0328,
+            "se": 0.3132,
+            "ci95_low": -0.5994,
+            "ci95_high": 0.6354,
+            "p_two_sided": 0.90871,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_global_cmi_matched_q": {
+            "diff_mean": 0.0126,
+            "se": 0.3161,
+            "ci95_low": -0.6171,
+            "ci95_high": 0.609,
+            "p_two_sided": 0.9687,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_offset_stage_a_cal_q": {
+            "diff_mean": -0.0899,
+            "se": 0.3543,
+            "ci95_low": -0.7905,
+            "ci95_high": 0.5853,
+            "p_two_sided": 0.81692,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_all_m_cal_q": {
+            "diff_mean": -0.0085,
+            "se": 0.339,
+            "ci95_low": -0.6765,
+            "ci95_high": 0.6317,
+            "p_two_sided": 0.9835,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_all_m_matched_q": {
+            "diff_mean": 0.3123,
+            "se": 0.3412,
+            "ci95_low": -0.3766,
+            "ci95_high": 0.9704,
+            "p_two_sided": 0.35176,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_upca_panel_matched_q": {
+            "diff_mean": 0.1556,
+            "se": 0.1428,
+            "ci95_low": -0.159,
+            "ci95_high": 0.3867,
+            "p_two_sided": 0.28737,
+            "exact_tie": 0.0
+          },
+          "bu_own_global_cmi_cal_q_vs_stage1": {
+            "diff_mean": 0.0896,
+            "se": 0.4462,
+            "ci95_low": -0.7827,
+            "ci95_high": 0.9706,
+            "p_two_sided": 0.84592,
+            "exact_tie": 0.0
+          },
+          "bu_upca_panel_vs_bu_global_cmi_matched_q": {
+            "diff_mean": -0.143,
+            "se": 0.2803,
+            "ci95_low": -0.6956,
+            "ci95_high": 0.405,
+            "p_two_sided": 0.59894,
+            "exact_tie": 0.0
+          }
+        }
+      },
+      "break_even_and_14pt_fee_sweep": {
+        "break_even_summary": {
+          "pre_fee_nb_upca_at_1x": 9.3056,
+          "pre_fee_nb_full_all_at_1x": 9.8829,
+          "pre_fee_delta_upca_minus_full_all_at_1x": -0.5772,
+          "fee_saving_upca_vs_full_all_at_1x": 4.0526,
+          "fixed_q_break_even_multiplier_vs_full_all": 0.1424,
+          "reoptimized_q_first_break_even_multiplier_vs_full_all": 0.15,
+          "reoptimized_q_sustained_break_even_multiplier_vs_full_all": 0.15,
+          "reoptimized_q_at_sustained_break_even": 0.3153,
+          "delta_vs_full_all_at_0x_zero_fee": -0.532,
+          "query_rate_at_0x_zero_fee": 0.9883,
+          "upper_break_even_multiplier_vs_stage1": ">5.0x"
+        },
+        "sweep_0x_to_3x": [
+          {
+            "cost_multiplier": 0.0,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.0,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 9.8829,
+            "nb_full_100pct_locked": 9.3508,
+            "nb_bu_own_global_cmi_cal_q": 9.7122,
+            "bu_own_cal_q_rate": 0.694,
+            "nb_bu_upca_panel_matched_q": 9.3508,
+            "nb_upca_fluid": 9.3508,
+            "upca_query_rate": 0.9883,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.532,
+              "se": 0.4173,
+              "ci95_low": -1.3638,
+              "ci95_high": 0.2729,
+              "p_two_sided": 0.20158,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.4768,
+              "se": 0.4522,
+              "ci95_low": -0.3986,
+              "ci95_high": 1.3885,
+              "p_two_sided": 0.29177,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.05,
+            "upca_panel_cost_cfp": 0.00154,
+            "all_m_panel_cost_cfp": 0.00414,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 9.6648,
+            "nb_full_100pct_locked": 9.2698,
+            "nb_bu_own_global_cmi_cal_q": 9.6491,
+            "bu_own_cal_q_rate": 0.588,
+            "nb_bu_upca_panel_matched_q": 9.0953,
+            "nb_upca_fluid": 9.1957,
+            "upca_query_rate": 0.3661,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.4691,
+              "se": 0.4153,
+              "ci95_low": -1.2911,
+              "ci95_high": 0.3291,
+              "p_two_sided": 0.24958,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.3217,
+              "se": 0.431,
+              "ci95_low": -0.5198,
+              "ci95_high": 1.1731,
+              "p_two_sided": 0.45975,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.1,
+            "upca_panel_cost_cfp": 0.00308,
+            "all_m_panel_cost_cfp": 0.00829,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 9.4467,
+            "nb_full_100pct_locked": 9.1888,
+            "nb_bu_own_global_cmi_cal_q": 9.5195,
+            "bu_own_cal_q_rate": 0.442,
+            "nb_bu_upca_panel_matched_q": 9.0753,
+            "nb_upca_fluid": 9.1958,
+            "upca_query_rate": 0.3373,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.2509,
+              "se": 0.4187,
+              "ci95_low": -1.0886,
+              "ci95_high": 0.557,
+              "p_two_sided": 0.53515,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.3218,
+              "se": 0.4304,
+              "ci95_low": -0.5034,
+              "ci95_high": 1.1783,
+              "p_two_sided": 0.46215,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.15,
+            "upca_panel_cost_cfp": 0.00462,
+            "all_m_panel_cost_cfp": 0.01243,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 9.2286,
+            "nb_full_100pct_locked": 9.1078,
+            "nb_bu_own_global_cmi_cal_q": 9.4998,
+            "bu_own_cal_q_rate": 0.378,
+            "nb_bu_upca_panel_matched_q": 9.0483,
+            "nb_upca_fluid": 9.229,
+            "upca_query_rate": 0.3153,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.0004,
+              "se": 0.4186,
+              "ci95_low": -0.8281,
+              "ci95_high": 0.8084,
+              "p_two_sided": 0.9851,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.355,
+              "se": 0.434,
+              "ci95_low": -0.4906,
+              "ci95_high": 1.2222,
+              "p_two_sided": 0.40976,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.2,
+            "upca_panel_cost_cfp": 0.00616,
+            "all_m_panel_cost_cfp": 0.01658,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 9.0105,
+            "nb_full_100pct_locked": 9.0267,
+            "nb_bu_own_global_cmi_cal_q": 9.4624,
+            "bu_own_cal_q_rate": 0.378,
+            "nb_bu_upca_panel_matched_q": 9.0225,
+            "nb_upca_fluid": 9.2233,
+            "upca_query_rate": 0.3005,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.2128,
+              "se": 0.4194,
+              "ci95_low": -0.6293,
+              "ci95_high": 1.0251,
+              "p_two_sided": 0.61674,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.3493,
+              "se": 0.4275,
+              "ci95_low": -0.4861,
+              "ci95_high": 1.1985,
+              "p_two_sided": 0.41256,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.25,
+            "upca_panel_cost_cfp": 0.0077,
+            "all_m_panel_cost_cfp": 0.02072,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 8.7924,
+            "nb_full_100pct_locked": 8.9457,
+            "nb_bu_own_global_cmi_cal_q": 9.4679,
+            "bu_own_cal_q_rate": 0.332,
+            "nb_bu_upca_panel_matched_q": 9.0136,
+            "nb_upca_fluid": 9.2094,
+            "upca_query_rate": 0.2871,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.417,
+              "se": 0.4158,
+              "ci95_low": -0.4206,
+              "ci95_high": 1.2117,
+              "p_two_sided": 0.32517,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.3354,
+              "se": 0.4338,
+              "ci95_low": -0.4926,
+              "ci95_high": 1.1888,
+              "p_two_sided": 0.43916,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.3,
+            "upca_panel_cost_cfp": 0.00924,
+            "all_m_panel_cost_cfp": 0.02486,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 8.5743,
+            "nb_full_100pct_locked": 8.8647,
+            "nb_bu_own_global_cmi_cal_q": 9.4351,
+            "bu_own_cal_q_rate": 0.332,
+            "nb_bu_upca_panel_matched_q": 9.0064,
+            "nb_upca_fluid": 9.1971,
+            "upca_query_rate": 0.2748,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.6228,
+              "se": 0.4125,
+              "ci95_low": -0.1817,
+              "ci95_high": 1.436,
+              "p_two_sided": 0.13419,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.3231,
+              "se": 0.4322,
+              "ci95_low": -0.5237,
+              "ci95_high": 1.1707,
+              "p_two_sided": 0.45155,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.4,
+            "upca_panel_cost_cfp": 0.01231,
+            "all_m_panel_cost_cfp": 0.03315,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 8.1381,
+            "nb_full_100pct_locked": 8.7027,
+            "nb_bu_own_global_cmi_cal_q": 9.3695,
+            "bu_own_cal_q_rate": 0.332,
+            "nb_bu_upca_panel_matched_q": 9.0087,
+            "nb_upca_fluid": 9.084,
+            "upca_query_rate": 0.2568,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.9459,
+              "se": 0.4237,
+              "ci95_low": 0.108,
+              "ci95_high": 1.7683,
+              "p_two_sided": 0.0252,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.21,
+              "se": 0.4254,
+              "ci95_low": -0.612,
+              "ci95_high": 1.0507,
+              "p_two_sided": 0.63134,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.5,
+            "upca_panel_cost_cfp": 0.01539,
+            "all_m_panel_cost_cfp": 0.04144,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 7.7019,
+            "nb_full_100pct_locked": 8.5406,
+            "nb_bu_own_global_cmi_cal_q": 9.304,
+            "bu_own_cal_q_rate": 0.332,
+            "nb_bu_upca_panel_matched_q": 9.0829,
+            "nb_upca_fluid": 9.0678,
+            "upca_query_rate": 0.2439,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 1.3659,
+              "se": 0.4278,
+              "ci95_low": 0.5133,
+              "ci95_high": 2.1967,
+              "p_two_sided": 0.0024,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.1939,
+              "se": 0.4218,
+              "ci95_low": -0.6291,
+              "ci95_high": 0.9942,
+              "p_two_sided": 0.64934,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.75,
+            "upca_panel_cost_cfp": 0.02309,
+            "all_m_panel_cost_cfp": 0.06216,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 6.6115,
+            "nb_full_100pct_locked": 8.1355,
+            "nb_bu_own_global_cmi_cal_q": 9.1912,
+            "bu_own_cal_q_rate": 0.294,
+            "nb_bu_upca_panel_matched_q": 8.9462,
+            "nb_upca_fluid": 9.0868,
+            "upca_query_rate": 0.2131,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 2.4753,
+              "se": 0.4265,
+              "ci95_low": 1.6181,
+              "ci95_high": 3.3073,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.2128,
+              "se": 0.4172,
+              "ci95_low": -0.6163,
+              "ci95_high": 1.0293,
+              "p_two_sided": 0.61614,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 1.0,
+            "upca_panel_cost_cfp": 0.03079,
+            "all_m_panel_cost_cfp": 0.08288,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 5.521,
+            "nb_full_100pct_locked": 7.7304,
+            "nb_bu_own_global_cmi_cal_q": 8.9636,
+            "bu_own_cal_q_rate": 0.196,
+            "nb_bu_upca_panel_matched_q": 8.8408,
+            "nb_upca_fluid": 8.9964,
+            "upca_query_rate": 0.1908,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 3.4754,
+              "se": 0.4422,
+              "ci95_low": 2.5777,
+              "ci95_high": 4.317,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.1224,
+              "se": 0.4098,
+              "ci95_low": -0.6798,
+              "ci95_high": 0.9233,
+              "p_two_sided": 0.76752,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 1.5,
+            "upca_panel_cost_cfp": 0.04618,
+            "all_m_panel_cost_cfp": 0.12431,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 3.3401,
+            "nb_full_100pct_locked": 6.9202,
+            "nb_bu_own_global_cmi_cal_q": 8.7251,
+            "bu_own_cal_q_rate": 0.162,
+            "nb_bu_upca_panel_matched_q": 8.7859,
+            "nb_upca_fluid": 8.9917,
+            "upca_query_rate": 0.1622,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 5.6516,
+              "se": 0.4377,
+              "ci95_low": 4.7861,
+              "ci95_high": 6.4781,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.1177,
+              "se": 0.4074,
+              "ci95_low": -0.6688,
+              "ci95_high": 0.9405,
+              "p_two_sided": 0.76052,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 2.0,
+            "upca_panel_cost_cfp": 0.06157,
+            "all_m_panel_cost_cfp": 0.16575,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": 1.1592,
+            "nb_full_100pct_locked": 6.11,
+            "nb_bu_own_global_cmi_cal_q": 8.6355,
+            "bu_own_cal_q_rate": 0.148,
+            "nb_bu_upca_panel_matched_q": 8.7994,
+            "nb_upca_fluid": 8.945,
+            "upca_query_rate": 0.1376,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 7.7858,
+              "se": 0.443,
+              "ci95_low": 6.8959,
+              "ci95_high": 8.625,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.071,
+              "se": 0.407,
+              "ci95_low": -0.7293,
+              "ci95_high": 0.8692,
+              "p_two_sided": 0.86591,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 3.0,
+            "upca_panel_cost_cfp": 0.09236,
+            "all_m_panel_cost_cfp": 0.24863,
+            "nb_stage1": 8.874,
+            "nb_full_100pct_all_m": -3.2027,
+            "nb_full_100pct_locked": 4.4896,
+            "nb_bu_own_global_cmi_cal_q": 8.4184,
+            "bu_own_cal_q_rate": 0.126,
+            "nb_bu_upca_panel_matched_q": 8.7983,
+            "nb_upca_fluid": 8.7732,
+            "upca_query_rate": 0.1013,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 11.9758,
+              "se": 0.4563,
+              "ci95_low": 11.0572,
+              "ci95_high": 12.8702,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": -0.1008,
+              "se": 0.3311,
+              "ci95_low": -0.7601,
+              "ci95_high": 0.5515,
+              "p_two_sided": 0.77952,
+              "exact_tie": 0.0
+            }
+          }
+        ]
+      },
+      "channel_availability_and_restricted_reruns": {
+        "per_channel_availability_test": [
+          {
+            "channel_id": "ch_cdw_prior_pmh",
+            "n_columns": 17,
+            "cost_weight": 0.4,
+            "overall_any_present_pct": 87.27,
+            "overall_all_present_pct": 87.27,
+            "queried_q1_present_pct": 89.11,
+            "skipped_q0_present_pct": 86.84,
+            "routing_vs_availability_or": 1.24,
+            "routing_vs_availability_fisher_p": 0.005793,
+            "event_prev_when_present_pct": 2.22,
+            "event_prev_when_absent_pct": 1.95
+          },
+          {
+            "channel_id": "ch_cdw_prior_meds",
+            "n_columns": 15,
+            "cost_weight": 0.4,
+            "overall_any_present_pct": 49.42,
+            "overall_all_present_pct": 49.42,
+            "queried_q1_present_pct": 58.17,
+            "skipped_q0_present_pct": 47.35,
+            "routing_vs_availability_or": 1.546,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 2.08,
+            "event_prev_when_absent_pct": 2.28
+          },
+          {
+            "channel_id": "ch_lab_cbc",
+            "n_columns": 3,
+            "cost_weight": 0.78,
+            "overall_any_present_pct": 68.83,
+            "overall_all_present_pct": 68.6,
+            "queried_q1_present_pct": 82.26,
+            "skipped_q0_present_pct": 65.66,
+            "routing_vs_availability_or": 2.425,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 2.62,
+            "event_prev_when_absent_pct": 1.22
+          },
+          {
+            "channel_id": "ch_lab_renal_elyte",
+            "n_columns": 6,
+            "cost_weight": 0.92,
+            "overall_any_present_pct": 59.88,
+            "overall_all_present_pct": 56.69,
+            "queried_q1_present_pct": 73.71,
+            "skipped_q0_present_pct": 56.62,
+            "routing_vs_availability_or": 2.149,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 2.85,
+            "event_prev_when_absent_pct": 1.19
+          },
+          {
+            "channel_id": "ch_lab_lactate_cardiac",
+            "n_columns": 3,
+            "cost_weight": 1.15,
+            "overall_any_present_pct": 28.24,
+            "overall_all_present_pct": 1.01,
+            "queried_q1_present_pct": 51.12,
+            "skipped_q0_present_pct": 22.84,
+            "routing_vs_availability_or": 3.534,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 5.71,
+            "event_prev_when_absent_pct": 0.8
+          },
+          {
+            "channel_id": "ch_lab_lft_coag",
+            "n_columns": 4,
+            "cost_weight": 0.95,
+            "overall_any_present_pct": 59.01,
+            "overall_all_present_pct": 13.85,
+            "queried_q1_present_pct": 74.91,
+            "skipped_q0_present_pct": 55.26,
+            "routing_vs_availability_or": 2.417,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 2.97,
+            "event_prev_when_absent_pct": 1.05
+          },
+          {
+            "channel_id": "ch_rads_2h",
+            "n_columns": 8,
+            "cost_weight": 1.5,
+            "overall_any_present_pct": 20.72,
+            "overall_all_present_pct": 20.72,
+            "queried_q1_present_pct": 35.73,
+            "skipped_q0_present_pct": 17.18,
+            "routing_vs_availability_or": 2.68,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 4.14,
+            "event_prev_when_absent_pct": 1.67
+          },
+          {
+            "channel_id": "ch_monitor_numerics_2h",
+            "n_columns": 16,
+            "cost_weight": 0.6,
+            "overall_any_present_pct": 92.03,
+            "overall_all_present_pct": 89.81,
+            "queried_q1_present_pct": 91.75,
+            "skipped_q0_present_pct": 92.09,
+            "routing_vs_availability_or": 0.956,
+            "routing_vs_availability_fisher_p": 0.613913,
+            "event_prev_when_present_pct": 2.24,
+            "event_prev_when_absent_pct": 1.56
+          }
+        ],
+        "availability_honest_evaluations": {
+          "heldout_any_locked_channel_present": {
+            "n_eval": 6726,
+            "pct_of_test": 64.14,
+            "events": 204,
+            "event_prevalence_pct": 3.03,
+            "nb_stage1": 13.5061,
+            "nb_full_100pct_all_m": 10.545,
+            "nb_bu_own_global_cmi_cal_q": 13.6334,
+            "nb_upca_fluid": 13.6235,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.1174,
+              "se": 0.5758,
+              "ci95_low": -1.0085,
+              "ci95_high": 1.26,
+              "p_two_sided": 0.86071,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 3.0785,
+              "se": 0.6819,
+              "ci95_low": 1.7201,
+              "ci95_high": 4.3682,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": -0.0099,
+              "se": 0.4636,
+              "ci95_low": -0.9421,
+              "ci95_high": 0.8853,
+              "p_two_sided": 0.9905,
+              "exact_tie": 0.0
+            }
+          },
+          "heldout_all_locked_channels_present": {
+            "n_eval": 2514,
+            "pct_of_test": 23.97,
+            "events": 144,
+            "event_prevalence_pct": 5.73,
+            "nb_stage1": 30.3144,
+            "nb_full_100pct_all_m": 26.6016,
+            "nb_bu_own_global_cmi_cal_q": 30.1018,
+            "nb_upca_fluid": 29.0812,
+            "boot_upca_vs_stage1": {
+              "diff_mean": -1.2333,
+              "se": 1.3068,
+              "ci95_low": -3.769,
+              "ci95_high": 1.3588,
+              "p_two_sided": 0.33217,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 2.4796,
+              "se": 1.5239,
+              "ci95_low": -0.6276,
+              "ci95_high": 5.4108,
+              "p_two_sided": 0.11159,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": -1.0206,
+              "se": 1.0856,
+              "ci95_low": -3.252,
+              "ci95_high": 1.0309,
+              "p_two_sided": 0.34177,
+              "exact_tie": 0.0
+            }
+          },
+          "realistic_availability_constrained_allcomers_indicator_free": {
+            "n_eval": 10486,
+            "pct_queried_with_nonempty_data": 15.49,
+            "pct_queried_empty_fallback_to_s1": 3.6,
+            "nb_stage1_indicator_free": 8.8037,
+            "nb_universal_available_locked_indicator_free": 8.0572,
+            "nb_upca_availability_constrained_indicator_free": 8.6246,
+            "boot_upca_vs_stage1_indicator_free": {
+              "diff_mean": -0.1791,
+              "se": 0.4049,
+              "ci95_low": -0.9727,
+              "ci95_high": 0.6272,
+              "p_two_sided": 0.65553,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_universal_available_locked": {
+              "diff_mean": 0.5675,
+              "se": 0.2526,
+              "ci95_low": 0.0481,
+              "ci95_high": 1.0384,
+              "p_two_sided": 0.0318,
+              "exact_tie": 0.0
+            }
+          },
+          "full_r10_refit_complete_availability_zero_indicators": {
+            "n_dev_complete": 16645,
+            "n_test_complete": 2514,
+            "events_test_complete": 144,
+            "prevalence_test_complete_pct": 5.73,
+            "upca_query_rate": 0.5513,
+            "nb_stage1": 28.0325,
+            "nb_full_100pct_locked": 29.1546,
+            "nb_bu_cal_q": 29.0195,
+            "nb_upca_fluid": 29.4839,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.4514,
+              "se": 1.5897,
+              "ci95_low": -1.6412,
+              "ci95_high": 4.6358,
+              "p_two_sided": 0.35256,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_locked": {
+              "diff_mean": 0.3293,
+              "se": 0.5744,
+              "ci95_low": -0.9468,
+              "ci95_high": 1.2289,
+              "p_two_sided": 0.55774,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_cal_q": {
+              "diff_mean": 0.4644,
+              "se": 0.7123,
+              "ci95_low": -1.0663,
+              "ci95_high": 1.7007,
+              "p_two_sided": 0.48335,
+              "exact_tie": 0.0
+            }
+          }
+        }
+      },
+      "elapsed_sec": 194.1
+    },
+    "mcmed_hospital_admission": {
+      "task_id": "mcmed_hospital_admission",
+      "label": "2. Stanford Admission (<=2h)",
+      "standalone_boundary_uncertainty_r10": {
+        "arms": {
+          "own_global_cmi_gbdt__cal_tuned_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_cbc",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.03372,
+            "target_q_fraction": 0.52,
+            "realized_query_rate": 0.52,
+            "mean_cost_cfp": 0.01753,
+            "nb_bagged": 194.2469
+          },
+          "own_global_cmi_gbdt__matched_upca_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_cbc",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.03372,
+            "target_q_fraction": 0.5401,
+            "realized_query_rate": 0.5401,
+            "mean_cost_cfp": 0.01821,
+            "nb_bagged": 194.2448
+          },
+          "own_global_cmi_gbdt__fixed_20pct_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_cbc",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.03372,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00674,
+            "nb_bagged": 193.9215
+          },
+          "own_offset_stage_a_fluid__cal_tuned_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lft_coag",
+              "ch_lab_cbc"
+            ],
+            "panel_cost_cfp": 0.02622,
+            "target_q_fraction": 0.518,
+            "realized_query_rate": 0.518,
+            "mean_cost_cfp": 0.01358,
+            "nb_bagged": 195.1519
+          },
+          "own_offset_stage_a_fluid__matched_upca_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lft_coag",
+              "ch_lab_cbc"
+            ],
+            "panel_cost_cfp": 0.02622,
+            "target_q_fraction": 0.5401,
+            "realized_query_rate": 0.5401,
+            "mean_cost_cfp": 0.01416,
+            "nb_bagged": 195.2794
+          },
+          "own_offset_stage_a_fluid__fixed_20pct_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lft_coag",
+              "ch_lab_cbc"
+            ],
+            "panel_cost_cfp": 0.02622,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00524,
+            "nb_bagged": 193.6532
+          },
+          "own_all_m_gbdt__cal_tuned_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds",
+              "ch_lab_cbc",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_lft_coag",
+              "ch_rads_2h",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.06906,
+            "target_q_fraction": 0.434,
+            "realized_query_rate": 0.434,
+            "mean_cost_cfp": 0.02997,
+            "nb_bagged": 195.3741
+          },
+          "own_all_m_gbdt__matched_upca_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds",
+              "ch_lab_cbc",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_lft_coag",
+              "ch_rads_2h",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.06906,
+            "target_q_fraction": 0.5401,
+            "realized_query_rate": 0.5401,
+            "mean_cost_cfp": 0.0373,
+            "nb_bagged": 194.3379
+          },
+          "own_all_m_gbdt__fixed_20pct_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds",
+              "ch_lab_cbc",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_lft_coag",
+              "ch_rads_2h",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.06906,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.01381,
+            "nb_bagged": 194.0993
+          },
+          "upca_locked_fluid__cal_tuned_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lft_coag",
+              "ch_lab_cbc"
+            ],
+            "panel_cost_cfp": 0.02622,
+            "target_q_fraction": 0.518,
+            "realized_query_rate": 0.518,
+            "mean_cost_cfp": 0.01358,
+            "nb_bagged": 195.1519
+          },
+          "upca_locked_fluid__matched_upca_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lft_coag",
+              "ch_lab_cbc"
+            ],
+            "panel_cost_cfp": 0.02622,
+            "target_q_fraction": 0.5401,
+            "realized_query_rate": 0.5401,
+            "mean_cost_cfp": 0.01416,
+            "nb_bagged": 195.2794
+          },
+          "upca_locked_fluid__fixed_20pct_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lft_coag",
+              "ch_lab_cbc"
+            ],
+            "panel_cost_cfp": 0.02622,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00524,
+            "nb_bagged": 193.6532
+          }
+        },
+        "bootstraps_10k_patient_cluster": {
+          "upca_vs_bu_own_global_cmi_cal_q": {
+            "diff_mean": 0.8464,
+            "se": 1.3759,
+            "ci95_low": -1.8943,
+            "ci95_high": 3.5465,
+            "p_two_sided": 0.52395,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_global_cmi_matched_q": {
+            "diff_mean": 0.8485,
+            "se": 1.3684,
+            "ci95_low": -1.8442,
+            "ci95_high": 3.5385,
+            "p_two_sided": 0.53455,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_offset_stage_a_cal_q": {
+            "diff_mean": -0.0586,
+            "se": 0.4658,
+            "ci95_low": -0.9848,
+            "ci95_high": 0.8253,
+            "p_two_sided": 0.92891,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_all_m_cal_q": {
+            "diff_mean": -0.2807,
+            "se": 1.2978,
+            "ci95_low": -2.8476,
+            "ci95_high": 2.2136,
+            "p_two_sided": 0.83212,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_all_m_matched_q": {
+            "diff_mean": 0.7555,
+            "se": 1.2984,
+            "ci95_low": -1.8218,
+            "ci95_high": 3.3396,
+            "p_two_sided": 0.57554,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_upca_panel_matched_q": {
+            "diff_mean": -0.186,
+            "se": 0.436,
+            "ci95_low": -1.0644,
+            "ci95_high": 0.6304,
+            "p_two_sided": 0.69413,
+            "exact_tie": 0.0
+          },
+          "bu_own_global_cmi_cal_q_vs_stage1": {
+            "diff_mean": 4.5012,
+            "se": 1.7153,
+            "ci95_low": 1.2094,
+            "ci95_high": 7.9041,
+            "p_two_sided": 0.0064,
+            "exact_tie": 0.0
+          },
+          "bu_upca_panel_vs_bu_global_cmi_matched_q": {
+            "diff_mean": 1.0346,
+            "se": 1.3116,
+            "ci95_low": -1.5568,
+            "ci95_high": 3.6393,
+            "p_two_sided": 0.44136,
+            "exact_tie": 0.0
+          }
+        }
+      },
+      "break_even_and_14pt_fee_sweep": {
+        "break_even_summary": {
+          "pre_fee_nb_upca_at_1x": 197.5911,
+          "pre_fee_nb_full_all_at_1x": 200.7686,
+          "pre_fee_delta_upca_minus_full_all_at_1x": -3.1775,
+          "fee_saving_upca_vs_full_all_at_1x": 9.6826,
+          "fixed_q_break_even_multiplier_vs_full_all": 0.3282,
+          "reoptimized_q_first_break_even_multiplier_vs_full_all": 0.28,
+          "reoptimized_q_sustained_break_even_multiplier_vs_full_all": 0.28,
+          "reoptimized_q_at_sustained_break_even": 0.6397,
+          "delta_vs_full_all_at_0x_zero_fee": -2.5838,
+          "query_rate_at_0x_zero_fee": 0.9889,
+          "upper_break_even_multiplier_vs_stage1": 4.601
+        },
+        "sweep_0x_to_3x": [
+          {
+            "cost_multiplier": 0.0,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.0,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 200.7686,
+            "nb_full_100pct_locked": 198.2016,
+            "nb_bu_own_global_cmi_cal_q": 197.102,
+            "bu_own_cal_q_rate": 0.744,
+            "nb_bu_upca_panel_matched_q": 198.2016,
+            "nb_upca_fluid": 198.1848,
+            "upca_query_rate": 0.9889,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -2.5838,
+              "se": 1.4008,
+              "ci95_low": -5.3032,
+              "ci95_high": 0.143,
+              "p_two_sided": 0.06259,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 8.4391,
+              "se": 1.7349,
+              "ci95_low": 5.0511,
+              "ci95_high": 11.8965,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.05,
+            "upca_panel_cost_cfp": 0.00131,
+            "all_m_panel_cost_cfp": 0.00345,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 200.1596,
+            "nb_full_100pct_locked": 197.9704,
+            "nb_bu_own_global_cmi_cal_q": 196.8807,
+            "bu_own_cal_q_rate": 0.744,
+            "nb_bu_upca_panel_matched_q": 197.7571,
+            "nb_upca_fluid": 198.2896,
+            "upca_query_rate": 0.7115,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -1.87,
+              "se": 1.3837,
+              "ci95_low": -4.579,
+              "ci95_high": 0.8774,
+              "p_two_sided": 0.18078,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 8.5438,
+              "se": 1.7321,
+              "ci95_low": 5.1439,
+              "ci95_high": 11.9366,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.1,
+            "upca_panel_cost_cfp": 0.00262,
+            "all_m_panel_cost_cfp": 0.00691,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 199.5505,
+            "nb_full_100pct_locked": 197.7392,
+            "nb_bu_own_global_cmi_cal_q": 196.5946,
+            "bu_own_cal_q_rate": 0.74,
+            "nb_bu_upca_panel_matched_q": 197.4457,
+            "nb_upca_fluid": 198.1127,
+            "upca_query_rate": 0.6898,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -1.4378,
+              "se": 1.392,
+              "ci95_low": -4.1783,
+              "ci95_high": 1.2974,
+              "p_two_sided": 0.30597,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 8.367,
+              "se": 1.7055,
+              "ci95_low": 4.9627,
+              "ci95_high": 11.6599,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.15,
+            "upca_panel_cost_cfp": 0.00393,
+            "all_m_panel_cost_cfp": 0.01036,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 198.9415,
+            "nb_full_100pct_locked": 197.508,
+            "nb_bu_own_global_cmi_cal_q": 196.3176,
+            "bu_own_cal_q_rate": 0.716,
+            "nb_bu_upca_panel_matched_q": 197.5124,
+            "nb_upca_fluid": 197.9607,
+            "upca_query_rate": 0.6711,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.9808,
+              "se": 1.3972,
+              "ci95_low": -3.7178,
+              "ci95_high": 1.7614,
+              "p_two_sided": 0.48635,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 8.2149,
+              "se": 1.7093,
+              "ci95_low": 4.8517,
+              "ci95_high": 11.5933,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.2,
+            "upca_panel_cost_cfp": 0.00524,
+            "all_m_panel_cost_cfp": 0.01381,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 198.3325,
+            "nb_full_100pct_locked": 197.2768,
+            "nb_bu_own_global_cmi_cal_q": 196.1047,
+            "bu_own_cal_q_rate": 0.716,
+            "nb_bu_upca_panel_matched_q": 197.4724,
+            "nb_upca_fluid": 197.7018,
+            "upca_query_rate": 0.6559,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.6307,
+              "se": 1.4039,
+              "ci95_low": -3.3723,
+              "ci95_high": 2.1153,
+              "p_two_sided": 0.65553,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 7.9561,
+              "se": 1.6957,
+              "ci95_low": 4.5798,
+              "ci95_high": 11.2703,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.25,
+            "upca_panel_cost_cfp": 0.00655,
+            "all_m_panel_cost_cfp": 0.01727,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 197.7235,
+            "nb_full_100pct_locked": 197.0456,
+            "nb_bu_own_global_cmi_cal_q": 195.8062,
+            "bu_own_cal_q_rate": 0.702,
+            "nb_bu_upca_panel_matched_q": 197.2721,
+            "nb_upca_fluid": 197.479,
+            "upca_query_rate": 0.6448,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.2445,
+              "se": 1.3812,
+              "ci95_low": -2.9324,
+              "ci95_high": 2.4905,
+              "p_two_sided": 0.85871,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 7.7332,
+              "se": 1.714,
+              "ci95_low": 4.3352,
+              "ci95_high": 11.0735,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.3,
+            "upca_panel_cost_cfp": 0.00787,
+            "all_m_panel_cost_cfp": 0.02072,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 197.1145,
+            "nb_full_100pct_locked": 196.8144,
+            "nb_bu_own_global_cmi_cal_q": 195.4716,
+            "bu_own_cal_q_rate": 0.672,
+            "nb_bu_upca_panel_matched_q": 197.1123,
+            "nb_upca_fluid": 197.3079,
+            "upca_query_rate": 0.6364,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.1934,
+              "se": 1.3916,
+              "ci95_low": -2.55,
+              "ci95_high": 2.9765,
+              "p_two_sided": 0.88311,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 7.5622,
+              "se": 1.7145,
+              "ci95_low": 4.2191,
+              "ci95_high": 10.8873,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.4,
+            "upca_panel_cost_cfp": 0.01049,
+            "all_m_panel_cost_cfp": 0.02763,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 195.8964,
+            "nb_full_100pct_locked": 196.352,
+            "nb_bu_own_global_cmi_cal_q": 195.5924,
+            "bu_own_cal_q_rate": 0.628,
+            "nb_bu_upca_panel_matched_q": 196.9124,
+            "nb_upca_fluid": 196.9564,
+            "upca_query_rate": 0.6188,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 1.06,
+              "se": 1.4022,
+              "ci95_low": -1.7096,
+              "ci95_high": 3.8071,
+              "p_two_sided": 0.44676,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 7.2107,
+              "se": 1.6907,
+              "ci95_low": 3.8525,
+              "ci95_high": 10.4641,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.5,
+            "upca_panel_cost_cfp": 0.01311,
+            "all_m_panel_cost_cfp": 0.03453,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 194.6784,
+            "nb_full_100pct_locked": 195.8896,
+            "nb_bu_own_global_cmi_cal_q": 195.3627,
+            "bu_own_cal_q_rate": 0.608,
+            "nb_bu_upca_panel_matched_q": 196.4962,
+            "nb_upca_fluid": 196.7982,
+            "upca_query_rate": 0.6023,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 2.1198,
+              "se": 1.4026,
+              "ci95_low": -0.652,
+              "ci95_high": 4.8993,
+              "p_two_sided": 0.13279,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 7.0525,
+              "se": 1.6757,
+              "ci95_low": 3.7098,
+              "ci95_high": 10.328,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.75,
+            "upca_panel_cost_cfp": 0.01966,
+            "all_m_panel_cost_cfp": 0.0518,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 191.6333,
+            "nb_full_100pct_locked": 194.7335,
+            "nb_bu_own_global_cmi_cal_q": 195.0635,
+            "bu_own_cal_q_rate": 0.558,
+            "nb_bu_upca_panel_matched_q": 196.0726,
+            "nb_upca_fluid": 195.8866,
+            "upca_query_rate": 0.5674,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 4.2533,
+              "se": 1.412,
+              "ci95_low": 1.4457,
+              "ci95_high": 6.9553,
+              "p_two_sided": 0.003,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 6.1409,
+              "se": 1.6932,
+              "ci95_low": 2.7815,
+              "ci95_high": 9.4403,
+              "p_two_sided": 0.0012,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 1.0,
+            "upca_panel_cost_cfp": 0.02622,
+            "all_m_panel_cost_cfp": 0.06906,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 188.5882,
+            "nb_full_100pct_locked": 193.5775,
+            "nb_bu_own_global_cmi_cal_q": 194.2469,
+            "bu_own_cal_q_rate": 0.52,
+            "nb_bu_upca_panel_matched_q": 195.2794,
+            "nb_upca_fluid": 195.0934,
+            "upca_query_rate": 0.5401,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 6.5051,
+              "se": 1.4042,
+              "ci95_low": 3.7854,
+              "ci95_high": 9.3118,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 5.3476,
+              "se": 1.6764,
+              "ci95_low": 2.0049,
+              "ci95_high": 8.5824,
+              "p_two_sided": 0.0016,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 1.5,
+            "upca_panel_cost_cfp": 0.03933,
+            "all_m_panel_cost_cfp": 0.10359,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 182.4981,
+            "nb_full_100pct_locked": 191.2654,
+            "nb_bu_own_global_cmi_cal_q": 193.3582,
+            "bu_own_cal_q_rate": 0.442,
+            "nb_bu_upca_panel_matched_q": 194.014,
+            "nb_upca_fluid": 194.3157,
+            "upca_query_rate": 0.4787,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 11.8177,
+              "se": 1.4457,
+              "ci95_low": 8.9865,
+              "ci95_high": 14.6602,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 4.57,
+              "se": 1.6454,
+              "ci95_low": 1.2334,
+              "ci95_high": 7.7514,
+              "p_two_sided": 0.0064,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 2.0,
+            "upca_panel_cost_cfp": 0.05244,
+            "all_m_panel_cost_cfp": 0.13813,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 176.4079,
+            "nb_full_100pct_locked": 188.9534,
+            "nb_bu_own_global_cmi_cal_q": 193.1097,
+            "bu_own_cal_q_rate": 0.384,
+            "nb_bu_upca_panel_matched_q": 193.2109,
+            "nb_upca_fluid": 192.8282,
+            "upca_query_rate": 0.4271,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 16.4203,
+              "se": 1.4312,
+              "ci95_low": 13.593,
+              "ci95_high": 19.2363,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 3.0825,
+              "se": 1.5845,
+              "ci95_low": -0.0388,
+              "ci95_high": 6.12,
+              "p_two_sided": 0.05339,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 3.0,
+            "upca_panel_cost_cfp": 0.07866,
+            "all_m_panel_cost_cfp": 0.20719,
+            "nb_stage1": 189.7457,
+            "nb_full_100pct_all_m": 164.2276,
+            "nb_full_100pct_locked": 184.3293,
+            "nb_bu_own_global_cmi_cal_q": 192.2273,
+            "bu_own_cal_q_rate": 0.248,
+            "nb_bu_upca_panel_matched_q": 191.383,
+            "nb_upca_fluid": 191.326,
+            "upca_query_rate": 0.3575,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 27.0985,
+              "se": 1.4773,
+              "ci95_low": 24.1656,
+              "ci95_high": 29.9741,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.5803,
+              "se": 1.4893,
+              "ci95_low": -1.413,
+              "ci95_high": 4.4769,
+              "p_two_sided": 0.29377,
+              "exact_tie": 0.0
+            }
+          }
+        ]
+      },
+      "channel_availability_and_restricted_reruns": {
+        "per_channel_availability_test": [
+          {
+            "channel_id": "ch_cdw_prior_pmh",
+            "n_columns": 17,
+            "cost_weight": 0.4,
+            "overall_any_present_pct": 87.27,
+            "overall_all_present_pct": 87.27,
+            "queried_q1_present_pct": 85.58,
+            "skipped_q0_present_pct": 89.26,
+            "routing_vs_availability_or": 0.714,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 29.44,
+            "event_prev_when_absent_pct": 24.12
+          },
+          {
+            "channel_id": "ch_cdw_prior_meds",
+            "n_columns": 15,
+            "cost_weight": 0.4,
+            "overall_any_present_pct": 49.42,
+            "overall_all_present_pct": 49.42,
+            "queried_q1_present_pct": 43.26,
+            "skipped_q0_present_pct": 56.66,
+            "routing_vs_availability_or": 0.583,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 35.41,
+            "event_prev_when_absent_pct": 22.27
+          },
+          {
+            "channel_id": "ch_lab_cbc",
+            "n_columns": 3,
+            "cost_weight": 0.78,
+            "overall_any_present_pct": 68.83,
+            "overall_all_present_pct": 68.6,
+            "queried_q1_present_pct": 68.19,
+            "skipped_q0_present_pct": 69.58,
+            "routing_vs_availability_or": 0.937,
+            "routing_vs_availability_fisher_p": 0.127811,
+            "event_prev_when_present_pct": 32.8,
+            "event_prev_when_absent_pct": 19.85
+          },
+          {
+            "channel_id": "ch_lab_renal_elyte",
+            "n_columns": 6,
+            "cost_weight": 0.92,
+            "overall_any_present_pct": 59.88,
+            "overall_all_present_pct": 56.69,
+            "queried_q1_present_pct": 57.87,
+            "skipped_q0_present_pct": 62.24,
+            "routing_vs_availability_or": 0.834,
+            "routing_vs_availability_fisher_p": 6e-06,
+            "event_prev_when_present_pct": 33.41,
+            "event_prev_when_absent_pct": 21.82
+          },
+          {
+            "channel_id": "ch_lab_lactate_cardiac",
+            "n_columns": 3,
+            "cost_weight": 1.15,
+            "overall_any_present_pct": 28.24,
+            "overall_all_present_pct": 1.01,
+            "queried_q1_present_pct": 17.43,
+            "skipped_q0_present_pct": 40.94,
+            "routing_vs_availability_or": 0.304,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 52.25,
+            "event_prev_when_absent_pct": 19.52
+          },
+          {
+            "channel_id": "ch_lab_lft_coag",
+            "n_columns": 4,
+            "cost_weight": 0.95,
+            "overall_any_present_pct": 59.01,
+            "overall_all_present_pct": 13.85,
+            "queried_q1_present_pct": 56.14,
+            "skipped_q0_present_pct": 62.38,
+            "routing_vs_availability_or": 0.772,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 34.42,
+            "event_prev_when_absent_pct": 20.61
+          },
+          {
+            "channel_id": "ch_rads_2h",
+            "n_columns": 8,
+            "cost_weight": 1.5,
+            "overall_any_present_pct": 20.72,
+            "overall_all_present_pct": 20.72,
+            "queried_q1_present_pct": 16.63,
+            "skipped_q0_present_pct": 25.53,
+            "routing_vs_availability_or": 0.582,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 36.45,
+            "event_prev_when_absent_pct": 26.75
+          },
+          {
+            "channel_id": "ch_monitor_numerics_2h",
+            "n_columns": 16,
+            "cost_weight": 0.6,
+            "overall_any_present_pct": 92.03,
+            "overall_all_present_pct": 89.81,
+            "queried_q1_present_pct": 92.32,
+            "skipped_q0_present_pct": 91.68,
+            "routing_vs_availability_or": 1.09,
+            "routing_vs_availability_fisher_p": 0.232832,
+            "event_prev_when_present_pct": 29.47,
+            "event_prev_when_absent_pct": 20.57
+          }
+        ],
+        "availability_honest_evaluations": {
+          "heldout_any_locked_channel_present": {
+            "n_eval": 10044,
+            "pct_of_test": 95.78,
+            "events": 2949,
+            "event_prevalence_pct": 29.36,
+            "nb_stage1": 195.6813,
+            "nb_full_100pct_all_m": 195.0388,
+            "nb_bu_own_global_cmi_cal_q": 200.6996,
+            "nb_upca_fluid": 201.5082,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 5.8268,
+              "se": 1.7173,
+              "ci95_low": 2.4982,
+              "ci95_high": 9.1415,
+              "p_two_sided": 0.0004,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 6.4694,
+              "se": 1.4418,
+              "ci95_low": 3.644,
+              "ci95_high": 9.2881,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": 0.8086,
+              "se": 1.4182,
+              "ci95_low": -1.9827,
+              "ci95_high": 3.5456,
+              "p_two_sided": 0.56314,
+              "exact_tie": 0.0
+            }
+          },
+          "heldout_all_locked_channels_present": {
+            "n_eval": 5261,
+            "pct_of_test": 50.17,
+            "events": 1804,
+            "event_prevalence_pct": 34.29,
+            "nb_stage1": 241.8462,
+            "nb_full_100pct_all_m": 244.3035,
+            "nb_bu_own_global_cmi_cal_q": 245.6805,
+            "nb_upca_fluid": 249.5063,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 7.6601,
+              "se": 2.4146,
+              "ci95_low": 2.9525,
+              "ci95_high": 12.343,
+              "p_two_sided": 0.0018,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 5.2027,
+              "se": 2.0513,
+              "ci95_low": 1.2002,
+              "ci95_high": 9.176,
+              "p_two_sided": 0.0134,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": 3.8257,
+              "se": 2.1157,
+              "ci95_low": -0.342,
+              "ci95_high": 7.9848,
+              "p_two_sided": 0.07279,
+              "exact_tie": 0.0
+            }
+          },
+          "realistic_availability_constrained_allcomers_indicator_free": {
+            "n_eval": 10486,
+            "pct_queried_with_nonempty_data": 51.64,
+            "pct_queried_empty_fallback_to_s1": 2.37,
+            "nb_stage1_indicator_free": 189.4823,
+            "nb_universal_available_locked_indicator_free": 194.235,
+            "nb_upca_availability_constrained_indicator_free": 195.5483,
+            "boot_upca_vs_stage1_indicator_free": {
+              "diff_mean": 6.066,
+              "se": 1.5541,
+              "ci95_low": 2.9868,
+              "ci95_high": 9.0465,
+              "p_two_sided": 0.0004,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_universal_available_locked": {
+              "diff_mean": 1.3133,
+              "se": 0.4031,
+              "ci95_low": 0.5418,
+              "ci95_high": 2.1368,
+              "p_two_sided": 0.0014,
+              "exact_tie": 0.0
+            }
+          },
+          "full_r10_refit_complete_availability_zero_indicators": {
+            "n_dev_complete": 38789,
+            "n_test_complete": 5261,
+            "events_test_complete": 1804,
+            "prevalence_test_complete_pct": 34.29,
+            "upca_query_rate": 0.5105,
+            "nb_stage1": 241.1901,
+            "nb_full_100pct_locked": 245.5898,
+            "nb_bu_cal_q": 249.1152,
+            "nb_upca_fluid": 248.4914,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 7.3013,
+              "se": 2.3382,
+              "ci95_low": 2.6714,
+              "ci95_high": 11.8295,
+              "p_two_sided": 0.0026,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_locked": {
+              "diff_mean": 2.9016,
+              "se": 0.6952,
+              "ci95_low": 1.6086,
+              "ci95_high": 4.3191,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_cal_q": {
+              "diff_mean": -0.6238,
+              "se": 0.8502,
+              "ci95_low": -2.3424,
+              "ci95_high": 0.9541,
+              "p_two_sided": 0.47615,
+              "exact_tie": 0.0
+            }
+          }
+        }
+      },
+      "elapsed_sec": 250.6
+    },
+    "mcmed_bounce72_admit_2h": {
+      "task_id": "mcmed_bounce72_admit_2h",
+      "label": "3. Stanford 72h Bounceback (<=2h Disch.)",
+      "standalone_boundary_uncertainty_r10": {
+        "arms": {
+          "own_global_cmi_gbdt__cal_tuned_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds"
+            ],
+            "panel_cost_cfp": 0.01375,
+            "target_q_fraction": 0.632,
+            "realized_query_rate": 0.632,
+            "mean_cost_cfp": 0.00869,
+            "nb_bagged": 3.3698
+          },
+          "own_global_cmi_gbdt__matched_upca_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds"
+            ],
+            "panel_cost_cfp": 0.01375,
+            "target_q_fraction": 0.7265,
+            "realized_query_rate": 0.7265,
+            "mean_cost_cfp": 0.00999,
+            "nb_bagged": 3.2994
+          },
+          "own_global_cmi_gbdt__fixed_20pct_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds"
+            ],
+            "panel_cost_cfp": 0.01375,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00275,
+            "nb_bagged": 2.9649
+          },
+          "own_offset_stage_a_fluid__cal_tuned_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.02078,
+            "target_q_fraction": 0.64,
+            "realized_query_rate": 0.6401,
+            "mean_cost_cfp": 0.0133,
+            "nb_bagged": 3.1535
+          },
+          "own_offset_stage_a_fluid__matched_upca_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.02078,
+            "target_q_fraction": 0.7265,
+            "realized_query_rate": 0.7265,
+            "mean_cost_cfp": 0.0151,
+            "nb_bagged": 3.3671
+          },
+          "own_offset_stage_a_fluid__fixed_20pct_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_lab_lactate_cardiac"
+            ],
+            "panel_cost_cfp": 0.02078,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00416,
+            "nb_bagged": 2.4716
+          },
+          "own_all_m_gbdt__cal_tuned_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds",
+              "ch_lab_cbc",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_lft_coag",
+              "ch_rads_2h",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.06906,
+            "target_q_fraction": 0.346,
+            "realized_query_rate": 0.346,
+            "mean_cost_cfp": 0.02389,
+            "nb_bagged": 3.0366
+          },
+          "own_all_m_gbdt__matched_upca_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds",
+              "ch_lab_cbc",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_lft_coag",
+              "ch_rads_2h",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.06906,
+            "target_q_fraction": 0.7265,
+            "realized_query_rate": 0.7265,
+            "mean_cost_cfp": 0.05018,
+            "nb_bagged": 3.227
+          },
+          "own_all_m_gbdt__fixed_20pct_q": {
+            "panel": [
+              "ch_cdw_prior_pmh",
+              "ch_cdw_prior_meds",
+              "ch_lab_cbc",
+              "ch_lab_renal_elyte",
+              "ch_lab_lactate_cardiac",
+              "ch_lab_lft_coag",
+              "ch_rads_2h",
+              "ch_monitor_numerics_2h"
+            ],
+            "panel_cost_cfp": 0.06906,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.01381,
+            "nb_bagged": 2.902
+          },
+          "upca_locked_fluid__cal_tuned_q": {
+            "panel": [
+              "ch_cdw_prior_pmh"
+            ],
+            "panel_cost_cfp": 0.01,
+            "target_q_fraction": 0.758,
+            "realized_query_rate": 0.758,
+            "mean_cost_cfp": 0.00758,
+            "nb_bagged": 2.879
+          },
+          "upca_locked_fluid__matched_upca_q": {
+            "panel": [
+              "ch_cdw_prior_pmh"
+            ],
+            "panel_cost_cfp": 0.01,
+            "target_q_fraction": 0.7265,
+            "realized_query_rate": 0.7265,
+            "mean_cost_cfp": 0.00727,
+            "nb_bagged": 2.8887
+          },
+          "upca_locked_fluid__fixed_20pct_q": {
+            "panel": [
+              "ch_cdw_prior_pmh"
+            ],
+            "panel_cost_cfp": 0.01,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.002,
+            "nb_bagged": 2.6352
+          }
+        },
+        "bootstraps_10k_patient_cluster": {
+          "upca_vs_bu_own_global_cmi_cal_q": {
+            "diff_mean": -0.456,
+            "se": 0.4056,
+            "ci95_low": -1.269,
+            "ci95_high": 0.3212,
+            "p_two_sided": 0.25297,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_global_cmi_matched_q": {
+            "diff_mean": -0.3856,
+            "se": 0.409,
+            "ci95_low": -1.1994,
+            "ci95_high": 0.4043,
+            "p_two_sided": 0.35096,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_offset_stage_a_cal_q": {
+            "diff_mean": -0.2397,
+            "se": 0.3724,
+            "ci95_low": -1.0096,
+            "ci95_high": 0.4601,
+            "p_two_sided": 0.53815,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_all_m_cal_q": {
+            "diff_mean": -0.1228,
+            "se": 0.6002,
+            "ci95_low": -1.3213,
+            "ci95_high": 1.0422,
+            "p_two_sided": 0.83832,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_all_m_matched_q": {
+            "diff_mean": -0.3132,
+            "se": 0.6919,
+            "ci95_low": -1.697,
+            "ci95_high": 0.9941,
+            "p_two_sided": 0.66193,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_upca_panel_matched_q": {
+            "diff_mean": 0.0251,
+            "se": 0.0167,
+            "ci95_low": -0.006,
+            "ci95_high": 0.0595,
+            "p_two_sided": 0.12939,
+            "exact_tie": 0.0
+          },
+          "bu_own_global_cmi_cal_q_vs_stage1": {
+            "diff_mean": 1.9602,
+            "se": 0.8893,
+            "ci95_low": 0.2541,
+            "ci95_high": 3.7669,
+            "p_two_sided": 0.022,
+            "exact_tie": 0.0
+          },
+          "bu_upca_panel_vs_bu_global_cmi_matched_q": {
+            "diff_mean": -0.4107,
+            "se": 0.404,
+            "ci95_low": -1.2333,
+            "ci95_high": 0.3645,
+            "p_two_sided": 0.31077,
+            "exact_tie": 0.0
+          }
+        }
+      },
+      "break_even_and_14pt_fee_sweep": {
+        "break_even_summary": {
+          "pre_fee_nb_upca_at_1x": 3.1385,
+          "pre_fee_nb_full_all_at_1x": 4.6936,
+          "pre_fee_delta_upca_minus_full_all_at_1x": -1.5551,
+          "fee_saving_upca_vs_full_all_at_1x": 1.9115,
+          "fixed_q_break_even_multiplier_vs_full_all": 0.8136,
+          "reoptimized_q_first_break_even_multiplier_vs_full_all": 0.826,
+          "reoptimized_q_sustained_break_even_multiplier_vs_full_all": 0.826,
+          "reoptimized_q_at_sustained_break_even": 0.7598,
+          "delta_vs_full_all_at_0x_zero_fee": -1.6003,
+          "query_rate_at_0x_zero_fee": 1.0,
+          "upper_break_even_multiplier_vs_stage1": ">5.0x"
+        },
+        "sweep_0x_to_3x": [
+          {
+            "cost_multiplier": 0.0,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.0,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 4.6936,
+            "nb_full_100pct_locked": 3.0934,
+            "nb_bu_own_global_cmi_cal_q": 3.5934,
+            "bu_own_cal_q_rate": 0.82,
+            "nb_bu_upca_panel_matched_q": 3.0934,
+            "nb_upca_fluid": 3.0934,
+            "upca_query_rate": 1.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -1.6003,
+              "se": 0.6883,
+              "ci95_low": -2.9739,
+              "ci95_high": -0.2889,
+              "p_two_sided": 0.0156,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.6838,
+              "se": 0.8314,
+              "ci95_low": 0.1089,
+              "ci95_high": 3.3633,
+              "p_two_sided": 0.036,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.05,
+            "upca_panel_cost_cfp": 0.0005,
+            "all_m_panel_cost_cfp": 0.00345,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 4.5868,
+            "nb_full_100pct_locked": 3.0779,
+            "nb_bu_own_global_cmi_cal_q": 3.5759,
+            "bu_own_cal_q_rate": 0.82,
+            "nb_bu_upca_panel_matched_q": 3.073,
+            "nb_upca_fluid": 3.078,
+            "upca_query_rate": 0.9909,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -1.5088,
+              "se": 0.6899,
+              "ci95_low": -2.8942,
+              "ci95_high": -0.2121,
+              "p_two_sided": 0.022,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.6685,
+              "se": 0.8322,
+              "ci95_low": 0.0856,
+              "ci95_high": 3.3344,
+              "p_two_sided": 0.0394,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.1,
+            "upca_panel_cost_cfp": 0.001,
+            "all_m_panel_cost_cfp": 0.00691,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 4.48,
+            "nb_full_100pct_locked": 3.0624,
+            "nb_bu_own_global_cmi_cal_q": 3.5585,
+            "bu_own_cal_q_rate": 0.82,
+            "nb_bu_upca_panel_matched_q": 3.0584,
+            "nb_upca_fluid": 3.0634,
+            "upca_query_rate": 0.968,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -1.4166,
+              "se": 0.6861,
+              "ci95_low": -2.7957,
+              "ci95_high": -0.121,
+              "p_two_sided": 0.031,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.6539,
+              "se": 0.8343,
+              "ci95_low": 0.0654,
+              "ci95_high": 3.3122,
+              "p_two_sided": 0.0426,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.15,
+            "upca_panel_cost_cfp": 0.0015,
+            "all_m_panel_cost_cfp": 0.01036,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 4.3732,
+            "nb_full_100pct_locked": 3.047,
+            "nb_bu_own_global_cmi_cal_q": 3.5471,
+            "bu_own_cal_q_rate": 0.804,
+            "nb_bu_upca_panel_matched_q": 3.0492,
+            "nb_upca_fluid": 3.0492,
+            "upca_query_rate": 0.9515,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -1.324,
+              "se": 0.6892,
+              "ci95_low": -2.7264,
+              "ci95_high": -0.0301,
+              "p_two_sided": 0.0448,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.6397,
+              "se": 0.8297,
+              "ci95_low": 0.0638,
+              "ci95_high": 3.3153,
+              "p_two_sided": 0.0416,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.2,
+            "upca_panel_cost_cfp": 0.002,
+            "all_m_panel_cost_cfp": 0.01381,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 4.2664,
+            "nb_full_100pct_locked": 3.0315,
+            "nb_bu_own_global_cmi_cal_q": 3.5325,
+            "bu_own_cal_q_rate": 0.774,
+            "nb_bu_upca_panel_matched_q": 3.0305,
+            "nb_upca_fluid": 3.0406,
+            "upca_query_rate": 0.9346,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -1.2259,
+              "se": 0.6948,
+              "ci95_low": -2.6425,
+              "ci95_high": 0.102,
+              "p_two_sided": 0.07099,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.631,
+              "se": 0.8407,
+              "ci95_low": 0.0405,
+              "ci95_high": 3.3337,
+              "p_two_sided": 0.0444,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.25,
+            "upca_panel_cost_cfp": 0.0025,
+            "all_m_panel_cost_cfp": 0.01727,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 4.1596,
+            "nb_full_100pct_locked": 3.016,
+            "nb_bu_own_global_cmi_cal_q": 3.5161,
+            "bu_own_cal_q_rate": 0.774,
+            "nb_bu_upca_panel_matched_q": 3.0171,
+            "nb_upca_fluid": 3.0272,
+            "upca_query_rate": 0.921,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -1.1324,
+              "se": 0.6906,
+              "ci95_low": -2.5293,
+              "ci95_high": 0.1826,
+              "p_two_sided": 0.08939,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.6176,
+              "se": 0.8379,
+              "ci95_low": 0.0146,
+              "ci95_high": 3.3266,
+              "p_two_sided": 0.049,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.3,
+            "upca_panel_cost_cfp": 0.003,
+            "all_m_panel_cost_cfp": 0.02072,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 4.0528,
+            "nb_full_100pct_locked": 3.0006,
+            "nb_bu_own_global_cmi_cal_q": 3.4996,
+            "bu_own_cal_q_rate": 0.774,
+            "nb_bu_upca_panel_matched_q": 3.0092,
+            "nb_upca_fluid": 3.0193,
+            "upca_query_rate": 0.9066,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -1.0335,
+              "se": 0.6887,
+              "ci95_low": -2.4352,
+              "ci95_high": 0.2697,
+              "p_two_sided": 0.12219,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.6097,
+              "se": 0.8363,
+              "ci95_low": 0.0319,
+              "ci95_high": 3.3125,
+              "p_two_sided": 0.0454,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.4,
+            "upca_panel_cost_cfp": 0.004,
+            "all_m_panel_cost_cfp": 0.02763,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 3.8392,
+            "nb_full_100pct_locked": 2.9696,
+            "nb_bu_own_global_cmi_cal_q": 3.4667,
+            "bu_own_cal_q_rate": 0.774,
+            "nb_bu_upca_panel_matched_q": 2.995,
+            "nb_upca_fluid": 2.995,
+            "upca_query_rate": 0.8761,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.8442,
+              "se": 0.6893,
+              "ci95_low": -2.2462,
+              "ci95_high": 0.4741,
+              "p_two_sided": 0.22318,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.5855,
+              "se": 0.8441,
+              "ci95_low": -0.0,
+              "ci95_high": 3.3066,
+              "p_two_sided": 0.05019,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.5,
+            "upca_panel_cost_cfp": 0.005,
+            "all_m_panel_cost_cfp": 0.03453,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 3.6256,
+            "nb_full_100pct_locked": 2.9387,
+            "nb_bu_own_global_cmi_cal_q": 3.4409,
+            "bu_own_cal_q_rate": 0.764,
+            "nb_bu_upca_panel_matched_q": 2.9679,
+            "nb_upca_fluid": 2.973,
+            "upca_query_rate": 0.8433,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.6526,
+              "se": 0.6845,
+              "ci95_low": -2.047,
+              "ci95_high": 0.624,
+              "p_two_sided": 0.33697,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.5634,
+              "se": 0.8276,
+              "ci95_low": -0.0032,
+              "ci95_high": 3.2442,
+              "p_two_sided": 0.05139,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.75,
+            "upca_panel_cost_cfp": 0.0075,
+            "all_m_panel_cost_cfp": 0.0518,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 3.0915,
+            "nb_full_100pct_locked": 2.8614,
+            "nb_bu_own_global_cmi_cal_q": 3.3737,
+            "bu_own_cal_q_rate": 0.736,
+            "nb_bu_upca_panel_matched_q": 2.9333,
+            "nb_upca_fluid": 2.9433,
+            "upca_query_rate": 0.7766,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.1482,
+              "se": 0.6939,
+              "ci95_low": -1.567,
+              "ci95_high": 1.1616,
+              "p_two_sided": 0.86131,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.5338,
+              "se": 0.8329,
+              "ci95_low": -0.0594,
+              "ci95_high": 3.2316,
+              "p_two_sided": 0.06159,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 1.0,
+            "upca_panel_cost_cfp": 0.01,
+            "all_m_panel_cost_cfp": 0.06906,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 2.5575,
+            "nb_full_100pct_locked": 2.784,
+            "nb_bu_own_global_cmi_cal_q": 3.3698,
+            "bu_own_cal_q_rate": 0.632,
+            "nb_bu_upca_panel_matched_q": 2.8887,
+            "nb_upca_fluid": 2.9138,
+            "upca_query_rate": 0.7265,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.3563,
+              "se": 0.7046,
+              "ci95_low": -1.0778,
+              "ci95_high": 1.6884,
+              "p_two_sided": 0.59514,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.5043,
+              "se": 0.8367,
+              "ci95_low": -0.0853,
+              "ci95_high": 3.1998,
+              "p_two_sided": 0.06639,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 1.5,
+            "upca_panel_cost_cfp": 0.015,
+            "all_m_panel_cost_cfp": 0.10359,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 1.4894,
+            "nb_full_100pct_locked": 2.6294,
+            "nb_bu_own_global_cmi_cal_q": 3.2531,
+            "bu_own_cal_q_rate": 0.612,
+            "nb_bu_upca_panel_matched_q": 2.8434,
+            "nb_upca_fluid": 2.8685,
+            "upca_query_rate": 0.636,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 1.3791,
+              "se": 0.6966,
+              "ci95_low": -0.0057,
+              "ci95_high": 2.7251,
+              "p_two_sided": 0.05099,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.459,
+              "se": 0.8344,
+              "ci95_low": -0.0974,
+              "ci95_high": 3.1892,
+              "p_two_sided": 0.06679,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 2.0,
+            "upca_panel_cost_cfp": 0.02,
+            "all_m_panel_cost_cfp": 0.13813,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": 0.4213,
+            "nb_full_100pct_locked": 2.4747,
+            "nb_bu_own_global_cmi_cal_q": 3.1434,
+            "bu_own_cal_q_rate": 0.588,
+            "nb_bu_upca_panel_matched_q": 2.8033,
+            "nb_upca_fluid": 2.6962,
+            "upca_query_rate": 0.5582,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 2.275,
+              "se": 0.7138,
+              "ci95_low": 0.8181,
+              "ci95_high": 3.6198,
+              "p_two_sided": 0.0042,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.2867,
+              "se": 0.8316,
+              "ci95_low": -0.2667,
+              "ci95_high": 3.0036,
+              "p_two_sided": 0.11019,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 3.0,
+            "upca_panel_cost_cfp": 0.03,
+            "all_m_panel_cost_cfp": 0.20719,
+            "nb_stage1": 1.4095,
+            "nb_full_100pct_all_m": -1.7149,
+            "nb_full_100pct_locked": 2.1654,
+            "nb_bu_own_global_cmi_cal_q": 2.8528,
+            "bu_own_cal_q_rate": 0.528,
+            "nb_bu_upca_panel_matched_q": 2.355,
+            "nb_upca_fluid": 2.7246,
+            "upca_query_rate": 0.4281,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 4.4395,
+              "se": 0.7188,
+              "ci95_low": 2.989,
+              "ci95_high": 5.7728,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.3151,
+              "se": 0.8229,
+              "ci95_low": -0.2493,
+              "ci95_high": 2.9772,
+              "p_two_sided": 0.09579,
+              "exact_tie": 0.0
+            }
+          }
+        ]
+      },
+      "channel_availability_and_restricted_reruns": {
+        "per_channel_availability_test": [
+          {
+            "channel_id": "ch_cdw_prior_pmh",
+            "n_columns": 17,
+            "cost_weight": 0.4,
+            "overall_any_present_pct": 85.48,
+            "overall_all_present_pct": 85.48,
+            "queried_q1_present_pct": 86.47,
+            "skipped_q0_present_pct": 82.86,
+            "routing_vs_availability_or": 1.322,
+            "routing_vs_availability_fisher_p": 0.000414,
+            "event_prev_when_present_pct": 1.84,
+            "event_prev_when_absent_pct": 0.67
+          },
+          {
+            "channel_id": "ch_cdw_prior_meds",
+            "n_columns": 15,
+            "cost_weight": 0.4,
+            "overall_any_present_pct": 41.48,
+            "overall_all_present_pct": 41.48,
+            "queried_q1_present_pct": 44.79,
+            "skipped_q0_present_pct": 32.68,
+            "routing_vs_availability_or": 1.671,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 2.66,
+            "event_prev_when_absent_pct": 0.97
+          },
+          {
+            "channel_id": "ch_lab_cbc",
+            "n_columns": 3,
+            "cost_weight": 0.78,
+            "overall_any_present_pct": 62.03,
+            "overall_all_present_pct": 61.96,
+            "queried_q1_present_pct": 66.73,
+            "skipped_q0_present_pct": 49.53,
+            "routing_vs_availability_or": 2.044,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 1.86,
+            "event_prev_when_absent_pct": 1.37
+          },
+          {
+            "channel_id": "ch_lab_renal_elyte",
+            "n_columns": 6,
+            "cost_weight": 0.92,
+            "overall_any_present_pct": 53.38,
+            "overall_all_present_pct": 50.38,
+            "queried_q1_present_pct": 57.8,
+            "skipped_q0_present_pct": 41.64,
+            "routing_vs_availability_or": 1.92,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 1.82,
+            "event_prev_when_absent_pct": 1.5
+          },
+          {
+            "channel_id": "ch_lab_lactate_cardiac",
+            "n_columns": 3,
+            "cost_weight": 1.15,
+            "overall_any_present_pct": 14.83,
+            "overall_all_present_pct": 0.08,
+            "queried_q1_present_pct": 17.77,
+            "skipped_q0_present_pct": 7.0,
+            "routing_vs_availability_or": 2.872,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 4.38,
+            "event_prev_when_absent_pct": 1.2
+          },
+          {
+            "channel_id": "ch_lab_lft_coag",
+            "n_columns": 4,
+            "cost_weight": 0.95,
+            "overall_any_present_pct": 51.39,
+            "overall_all_present_pct": 6.94,
+            "queried_q1_present_pct": 55.82,
+            "skipped_q0_present_pct": 39.62,
+            "routing_vs_availability_or": 1.925,
+            "routing_vs_availability_fisher_p": 0.0,
+            "event_prev_when_present_pct": 1.93,
+            "event_prev_when_absent_pct": 1.4
+          },
+          {
+            "channel_id": "ch_rads_2h",
+            "n_columns": 8,
+            "cost_weight": 1.5,
+            "overall_any_present_pct": 17.0,
+            "overall_all_present_pct": 17.0,
+            "queried_q1_present_pct": 16.77,
+            "skipped_q0_present_pct": 17.62,
+            "routing_vs_availability_or": 0.942,
+            "routing_vs_availability_fisher_p": 0.424776,
+            "event_prev_when_present_pct": 1.53,
+            "event_prev_when_absent_pct": 1.7
+          },
+          {
+            "channel_id": "ch_monitor_numerics_2h",
+            "n_columns": 16,
+            "cost_weight": 0.6,
+            "overall_any_present_pct": 90.74,
+            "overall_all_present_pct": 88.78,
+            "queried_q1_present_pct": 91.23,
+            "skipped_q0_present_pct": 89.44,
+            "routing_vs_availability_or": 1.227,
+            "routing_vs_availability_fisher_p": 0.034022,
+            "event_prev_when_present_pct": 1.66,
+            "event_prev_when_absent_pct": 1.75
+          }
+        ],
+        "availability_honest_evaluations": {
+          "heldout_any_locked_channel_present": {
+            "n_eval": 5270,
+            "pct_of_test": 85.48,
+            "events": 97,
+            "event_prevalence_pct": 1.84,
+            "nb_stage1": 1.6822,
+            "nb_full_100pct_all_m": 3.2646,
+            "nb_bu_own_global_cmi_cal_q": 4.065,
+            "nb_upca_fluid": 3.4735,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.7914,
+              "se": 0.9454,
+              "ci95_low": 0.0107,
+              "ci95_high": 3.6688,
+              "p_two_sided": 0.0494,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.2089,
+              "se": 0.7884,
+              "ci95_low": -1.398,
+              "ci95_high": 1.6658,
+              "p_two_sided": 0.78252,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": -0.5915,
+              "se": 0.4735,
+              "ci95_low": -1.5558,
+              "ci95_high": 0.3199,
+              "p_two_sided": 0.20478,
+              "exact_tie": 0.0
+            }
+          },
+          "heldout_all_locked_channels_present": {
+            "n_eval": 5270,
+            "pct_of_test": 85.48,
+            "events": 97,
+            "event_prevalence_pct": 1.84,
+            "nb_stage1": 1.6822,
+            "nb_full_100pct_all_m": 3.2646,
+            "nb_bu_own_global_cmi_cal_q": 4.065,
+            "nb_upca_fluid": 3.4735,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.7914,
+              "se": 0.9454,
+              "ci95_low": 0.0107,
+              "ci95_high": 3.6688,
+              "p_two_sided": 0.0494,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.2089,
+              "se": 0.7884,
+              "ci95_low": -1.398,
+              "ci95_high": 1.6658,
+              "p_two_sided": 0.78252,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": -0.5915,
+              "se": 0.4735,
+              "ci95_low": -1.5558,
+              "ci95_high": 0.3199,
+              "p_two_sided": 0.20478,
+              "exact_tie": 0.0
+            }
+          },
+          "realistic_availability_constrained_allcomers_indicator_free": {
+            "n_eval": 6165,
+            "pct_queried_with_nonempty_data": 62.82,
+            "pct_queried_empty_fallback_to_s1": 9.83,
+            "nb_stage1_indicator_free": 1.6069,
+            "nb_universal_available_locked_indicator_free": 2.6935,
+            "nb_upca_availability_constrained_indicator_free": 2.8087,
+            "boot_upca_vs_stage1_indicator_free": {
+              "diff_mean": 1.2019,
+              "se": 0.7829,
+              "ci95_low": -0.2465,
+              "ci95_high": 2.8244,
+              "p_two_sided": 0.11639,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_universal_available_locked": {
+              "diff_mean": 0.1152,
+              "se": 0.018,
+              "ci95_low": 0.0828,
+              "ci95_high": 0.1523,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            }
+          },
+          "full_r10_refit_complete_availability_zero_indicators": {
+            "n_dev_complete": 41601,
+            "n_test_complete": 5270,
+            "events_test_complete": 97,
+            "prevalence_test_complete_pct": 1.84,
+            "upca_query_rate": 0.7964,
+            "nb_stage1": 1.9697,
+            "nb_full_100pct_locked": 3.859,
+            "nb_bu_cal_q": 3.7643,
+            "nb_upca_fluid": 3.969,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.9993,
+              "se": 1.0464,
+              "ci95_low": 0.0179,
+              "ci95_high": 4.0927,
+              "p_two_sided": 0.0486,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_locked": {
+              "diff_mean": 0.1099,
+              "se": 0.0167,
+              "ci95_low": 0.0804,
+              "ci95_high": 0.146,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_cal_q": {
+              "diff_mean": 0.2047,
+              "se": 0.1894,
+              "ci95_low": -0.0312,
+              "ci95_high": 0.6202,
+              "p_two_sided": 0.23018,
+              "exact_tie": 0.0
+            }
+          }
+        }
+      },
+      "elapsed_sec": 140.4
+    },
+    "bwh_death_030_ecg_only": {
+      "task_id": "bwh_death_030_ecg_only",
+      "label": "4. BWH 30d Mortality (Arrival ECG)",
+      "standalone_boundary_uncertainty_r10": {
+        "arms": {
+          "own_global_cmi_gbdt__cal_tuned_q": {
+            "panel": [
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.01562,
+            "target_q_fraction": 0.214,
+            "realized_query_rate": 0.2141,
+            "mean_cost_cfp": 0.00334,
+            "nb_bagged": 12.5832
+          },
+          "own_global_cmi_gbdt__matched_upca_q": {
+            "panel": [
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.01562,
+            "target_q_fraction": 0.3376,
+            "realized_query_rate": 0.3376,
+            "mean_cost_cfp": 0.00528,
+            "nb_bagged": 12.2042
+          },
+          "own_global_cmi_gbdt__fixed_20pct_q": {
+            "panel": [
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.01562,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00313,
+            "nb_bagged": 12.59
+          },
+          "own_offset_stage_a_fluid__cal_tuned_q": {
+            "panel": [
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.01562,
+            "target_q_fraction": 0.188,
+            "realized_query_rate": 0.1879,
+            "mean_cost_cfp": 0.00294,
+            "nb_bagged": 11.9305
+          },
+          "own_offset_stage_a_fluid__matched_upca_q": {
+            "panel": [
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.01562,
+            "target_q_fraction": 0.3376,
+            "realized_query_rate": 0.3376,
+            "mean_cost_cfp": 0.00528,
+            "nb_bagged": 11.8688
+          },
+          "own_offset_stage_a_fluid__fixed_20pct_q": {
+            "panel": [
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.01562,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00313,
+            "nb_bagged": 12.0923
+          },
+          "own_all_m_gbdt__cal_tuned_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_rhythm_struct",
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.02563,
+            "target_q_fraction": 0.176,
+            "realized_query_rate": 0.176,
+            "mean_cost_cfp": 0.00451,
+            "nb_bagged": 12.26
+          },
+          "own_all_m_gbdt__matched_upca_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_rhythm_struct",
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.02563,
+            "target_q_fraction": 0.3376,
+            "realized_query_rate": 0.3376,
+            "mean_cost_cfp": 0.00865,
+            "nb_bagged": 12.0124
+          },
+          "own_all_m_gbdt__fixed_20pct_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_rhythm_struct",
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.02563,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00513,
+            "nb_bagged": 12.2516
+          },
+          "upca_locked_fluid__cal_tuned_q": {
+            "panel": [
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.01562,
+            "target_q_fraction": 0.188,
+            "realized_query_rate": 0.1879,
+            "mean_cost_cfp": 0.00294,
+            "nb_bagged": 11.9305
+          },
+          "upca_locked_fluid__matched_upca_q": {
+            "panel": [
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.01562,
+            "target_q_fraction": 0.3376,
+            "realized_query_rate": 0.3376,
+            "mean_cost_cfp": 0.00528,
+            "nb_bagged": 11.8688
+          },
+          "upca_locked_fluid__fixed_20pct_q": {
+            "panel": [
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.01562,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00313,
+            "nb_bagged": 12.0923
+          }
+        },
+        "bootstraps_10k_patient_cluster": {
+          "upca_vs_bu_own_global_cmi_cal_q": {
+            "diff_mean": -0.561,
+            "se": 0.3937,
+            "ci95_low": -1.4256,
+            "ci95_high": 0.129,
+            "p_two_sided": 0.11999,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_global_cmi_matched_q": {
+            "diff_mean": -0.1819,
+            "se": 0.3918,
+            "ci95_low": -0.9911,
+            "ci95_high": 0.5418,
+            "p_two_sided": 0.64094,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_offset_stage_a_cal_q": {
+            "diff_mean": 0.0918,
+            "se": 0.3037,
+            "ci95_low": -0.5398,
+            "ci95_high": 0.6639,
+            "p_two_sided": 0.74253,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_all_m_cal_q": {
+            "diff_mean": -0.2377,
+            "se": 0.4675,
+            "ci95_low": -1.1978,
+            "ci95_high": 0.6507,
+            "p_two_sided": 0.61354,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_all_m_matched_q": {
+            "diff_mean": 0.0099,
+            "se": 0.3479,
+            "ci95_low": -0.7126,
+            "ci95_high": 0.6591,
+            "p_two_sided": 0.93551,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_upca_panel_matched_q": {
+            "diff_mean": 0.1535,
+            "se": 0.1807,
+            "ci95_low": -0.2516,
+            "ci95_high": 0.39,
+            "p_two_sided": 0.41916,
+            "exact_tie": 0.0
+          },
+          "bu_own_global_cmi_cal_q_vs_stage1": {
+            "diff_mean": 1.6323,
+            "se": 0.728,
+            "ci95_low": 0.2432,
+            "ci95_high": 3.1102,
+            "p_two_sided": 0.0204,
+            "exact_tie": 0.0
+          },
+          "bu_upca_panel_vs_bu_global_cmi_matched_q": {
+            "diff_mean": -0.3354,
+            "se": 0.3488,
+            "ci95_low": -1.0456,
+            "ci95_high": 0.33,
+            "p_two_sided": 0.36236,
+            "exact_tie": 0.0
+          }
+        }
+      },
+      "break_even_and_14pt_fee_sweep": {
+        "break_even_summary": {
+          "pre_fee_nb_upca_at_1x": 12.1855,
+          "pre_fee_nb_full_all_at_1x": 12.5529,
+          "pre_fee_delta_upca_minus_full_all_at_1x": -0.3675,
+          "fee_saving_upca_vs_full_all_at_1x": 0.6294,
+          "fixed_q_break_even_multiplier_vs_full_all": 0.5838,
+          "reoptimized_q_first_break_even_multiplier_vs_full_all": 0.629,
+          "reoptimized_q_sustained_break_even_multiplier_vs_full_all": 0.629,
+          "reoptimized_q_at_sustained_break_even": 0.3765,
+          "delta_vs_full_all_at_0x_zero_fee": -0.2587,
+          "query_rate_at_0x_zero_fee": 0.9908,
+          "upper_break_even_multiplier_vs_stage1": ">5.0x"
+        },
+        "sweep_0x_to_3x": [
+          {
+            "cost_multiplier": 0.0,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.0,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 12.5529,
+            "nb_full_100pct_locked": 12.2943,
+            "nb_bu_own_global_cmi_cal_q": 12.3941,
+            "bu_own_cal_q_rate": 0.434,
+            "nb_bu_upca_panel_matched_q": 12.2943,
+            "nb_upca_fluid": 12.2943,
+            "upca_query_rate": 0.9908,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.2587,
+              "se": 0.3892,
+              "ci95_low": -1.0439,
+              "ci95_high": 0.4771,
+              "p_two_sided": 0.49035,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.3433,
+              "se": 0.7355,
+              "ci95_low": -0.0844,
+              "ci95_high": 2.7705,
+              "p_two_sided": 0.06759,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.05,
+            "upca_panel_cost_cfp": 0.00078,
+            "all_m_panel_cost_cfp": 0.00128,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 12.5133,
+            "nb_full_100pct_locked": 12.2701,
+            "nb_bu_own_global_cmi_cal_q": 12.3837,
+            "bu_own_cal_q_rate": 0.434,
+            "nb_bu_upca_panel_matched_q": 12.0414,
+            "nb_upca_fluid": 12.1306,
+            "upca_query_rate": 0.4982,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.3827,
+              "se": 0.3504,
+              "ci95_low": -1.1019,
+              "ci95_high": 0.2712,
+              "p_two_sided": 0.24758,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.1797,
+              "se": 0.7173,
+              "ci95_low": -0.223,
+              "ci95_high": 2.5941,
+              "p_two_sided": 0.10159,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.1,
+            "upca_panel_cost_cfp": 0.00156,
+            "all_m_panel_cost_cfp": 0.00256,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 12.4737,
+            "nb_full_100pct_locked": 12.2459,
+            "nb_bu_own_global_cmi_cal_q": 12.3589,
+            "bu_own_cal_q_rate": 0.396,
+            "nb_bu_upca_panel_matched_q": 12.1982,
+            "nb_upca_fluid": 12.1251,
+            "upca_query_rate": 0.4738,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.3486,
+              "se": 0.353,
+              "ci95_low": -1.0732,
+              "ci95_high": 0.301,
+              "p_two_sided": 0.32677,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.1741,
+              "se": 0.7215,
+              "ci95_low": -0.2163,
+              "ci95_high": 2.614,
+              "p_two_sided": 0.10199,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.15,
+            "upca_panel_cost_cfp": 0.00234,
+            "all_m_panel_cost_cfp": 0.00384,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 12.4341,
+            "nb_full_100pct_locked": 12.2218,
+            "nb_bu_own_global_cmi_cal_q": 12.3494,
+            "bu_own_cal_q_rate": 0.396,
+            "nb_bu_upca_panel_matched_q": 12.1881,
+            "nb_upca_fluid": 12.115,
+            "upca_query_rate": 0.4549,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.319,
+              "se": 0.3519,
+              "ci95_low": -1.053,
+              "ci95_high": 0.3349,
+              "p_two_sided": 0.38076,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.1641,
+              "se": 0.7202,
+              "ci95_low": -0.215,
+              "ci95_high": 2.5758,
+              "p_two_sided": 0.10639,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.2,
+            "upca_panel_cost_cfp": 0.00313,
+            "all_m_panel_cost_cfp": 0.00513,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 12.3944,
+            "nb_full_100pct_locked": 12.1976,
+            "nb_bu_own_global_cmi_cal_q": 12.3398,
+            "bu_own_cal_q_rate": 0.396,
+            "nb_bu_upca_panel_matched_q": 12.1785,
+            "nb_upca_fluid": 12.1161,
+            "upca_query_rate": 0.4409,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.2783,
+              "se": 0.3463,
+              "ci95_low": -0.9988,
+              "ci95_high": 0.3625,
+              "p_two_sided": 0.42556,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.1651,
+              "se": 0.723,
+              "ci95_low": -0.2572,
+              "ci95_high": 2.6182,
+              "p_two_sided": 0.10319,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.25,
+            "upca_panel_cost_cfp": 0.00391,
+            "all_m_panel_cost_cfp": 0.00641,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 12.3548,
+            "nb_full_100pct_locked": 12.1734,
+            "nb_bu_own_global_cmi_cal_q": 12.3339,
+            "bu_own_cal_q_rate": 0.366,
+            "nb_bu_upca_panel_matched_q": 12.1693,
+            "nb_upca_fluid": 12.1122,
+            "upca_query_rate": 0.4288,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.2426,
+              "se": 0.3546,
+              "ci95_low": -0.9582,
+              "ci95_high": 0.4195,
+              "p_two_sided": 0.49755,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.1613,
+              "se": 0.7198,
+              "ci95_low": -0.2344,
+              "ci95_high": 2.5804,
+              "p_two_sided": 0.09999,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.3,
+            "upca_panel_cost_cfp": 0.00469,
+            "all_m_panel_cost_cfp": 0.00769,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 12.3152,
+            "nb_full_100pct_locked": 12.1493,
+            "nb_bu_own_global_cmi_cal_q": 12.325,
+            "bu_own_cal_q_rate": 0.366,
+            "nb_bu_upca_panel_matched_q": 12.1655,
+            "nb_upca_fluid": 12.1138,
+            "upca_query_rate": 0.4205,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.2014,
+              "se": 0.3512,
+              "ci95_low": -0.9222,
+              "ci95_high": 0.4591,
+              "p_two_sided": 0.55474,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.1628,
+              "se": 0.722,
+              "ci95_low": -0.2459,
+              "ci95_high": 2.5679,
+              "p_two_sided": 0.10779,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.4,
+            "upca_panel_cost_cfp": 0.00625,
+            "all_m_panel_cost_cfp": 0.01025,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 12.2359,
+            "nb_full_100pct_locked": 12.1009,
+            "nb_bu_own_global_cmi_cal_q": 12.3073,
+            "bu_own_cal_q_rate": 0.366,
+            "nb_bu_upca_panel_matched_q": 11.9647,
+            "nb_upca_fluid": 12.0914,
+            "upca_query_rate": 0.4035,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.1445,
+              "se": 0.3516,
+              "ci95_low": -0.8826,
+              "ci95_high": 0.5052,
+              "p_two_sided": 0.72053,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.1404,
+              "se": 0.7277,
+              "ci95_low": -0.2412,
+              "ci95_high": 2.5977,
+              "p_two_sided": 0.10899,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.5,
+            "upca_panel_cost_cfp": 0.00781,
+            "all_m_panel_cost_cfp": 0.01281,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 12.1566,
+            "nb_full_100pct_locked": 12.0526,
+            "nb_bu_own_global_cmi_cal_q": 12.2862,
+            "bu_own_cal_q_rate": 0.336,
+            "nb_bu_upca_panel_matched_q": 11.9431,
+            "nb_upca_fluid": 12.0751,
+            "upca_query_rate": 0.3902,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.0815,
+              "se": 0.3479,
+              "ci95_low": -0.7998,
+              "ci95_high": 0.5769,
+              "p_two_sided": 0.83632,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.1242,
+              "se": 0.726,
+              "ci95_low": -0.2589,
+              "ci95_high": 2.6018,
+              "p_two_sided": 0.11259,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.75,
+            "upca_panel_cost_cfp": 0.01172,
+            "all_m_panel_cost_cfp": 0.01922,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 11.9585,
+            "nb_full_100pct_locked": 11.9318,
+            "nb_bu_own_global_cmi_cal_q": 12.6087,
+            "bu_own_cal_q_rate": 0.23,
+            "nb_bu_upca_panel_matched_q": 11.9007,
+            "nb_upca_fluid": 12.0542,
+            "upca_query_rate": 0.3622,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.0957,
+              "se": 0.3535,
+              "ci95_low": -0.6332,
+              "ci95_high": 0.7555,
+              "p_two_sided": 0.76212,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.1032,
+              "se": 0.7191,
+              "ci95_low": -0.2623,
+              "ci95_high": 2.5303,
+              "p_two_sided": 0.11919,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 1.0,
+            "upca_panel_cost_cfp": 0.01562,
+            "all_m_panel_cost_cfp": 0.02563,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 11.7603,
+            "nb_full_100pct_locked": 11.811,
+            "nb_bu_own_global_cmi_cal_q": 12.5832,
+            "bu_own_cal_q_rate": 0.214,
+            "nb_bu_upca_panel_matched_q": 11.8688,
+            "nb_upca_fluid": 12.0223,
+            "upca_query_rate": 0.3376,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.262,
+              "se": 0.3573,
+              "ci95_low": -0.4771,
+              "ci95_high": 0.9237,
+              "p_two_sided": 0.44036,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.0713,
+              "se": 0.7229,
+              "ci95_low": -0.325,
+              "ci95_high": 2.516,
+              "p_two_sided": 0.13179,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 1.5,
+            "upca_panel_cost_cfp": 0.02344,
+            "all_m_panel_cost_cfp": 0.03844,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 11.364,
+            "nb_full_100pct_locked": 11.5693,
+            "nb_bu_own_global_cmi_cal_q": 12.5315,
+            "bu_own_cal_q_rate": 0.214,
+            "nb_bu_upca_panel_matched_q": 11.807,
+            "nb_upca_fluid": 11.9551,
+            "upca_query_rate": 0.303,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.5911,
+              "se": 0.3513,
+              "ci95_low": -0.1394,
+              "ci95_high": 1.2444,
+              "p_two_sided": 0.10559,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.0042,
+              "se": 0.7117,
+              "ci95_low": -0.3956,
+              "ci95_high": 2.409,
+              "p_two_sided": 0.14959,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 2.0,
+            "upca_panel_cost_cfp": 0.03125,
+            "all_m_panel_cost_cfp": 0.05125,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 10.9677,
+            "nb_full_100pct_locked": 11.3277,
+            "nb_bu_own_global_cmi_cal_q": 12.5007,
+            "bu_own_cal_q_rate": 0.198,
+            "nb_bu_upca_panel_matched_q": 11.7622,
+            "nb_upca_fluid": 11.8996,
+            "upca_query_rate": 0.2791,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.9319,
+              "se": 0.3566,
+              "ci95_low": 0.1956,
+              "ci95_high": 1.5984,
+              "p_two_sided": 0.0156,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.9487,
+              "se": 0.7263,
+              "ci95_low": -0.4149,
+              "ci95_high": 2.3994,
+              "p_two_sided": 0.18278,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 3.0,
+            "upca_panel_cost_cfp": 0.04688,
+            "all_m_panel_cost_cfp": 0.07687,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 10.1751,
+            "nb_full_100pct_locked": 10.8444,
+            "nb_bu_own_global_cmi_cal_q": 12.5257,
+            "bu_own_cal_q_rate": 0.148,
+            "nb_bu_upca_panel_matched_q": 11.8413,
+            "nb_upca_fluid": 11.8538,
+            "upca_query_rate": 0.2398,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 1.6787,
+              "se": 0.3555,
+              "ci95_low": 0.9414,
+              "ci95_high": 2.3454,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.9028,
+              "se": 0.7196,
+              "ci95_low": -0.4768,
+              "ci95_high": 2.312,
+              "p_two_sided": 0.21198,
+              "exact_tie": 0.0
+            }
+          }
+        ]
+      },
+      "channel_availability_and_restricted_reruns": {
+        "per_channel_availability_test": [
+          {
+            "channel_id": "ch_ecg_ischemia_flags",
+            "n_columns": 8,
+            "cost_weight": 0.4,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 100.0,
+            "queried_q1_present_pct": 100.0,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 2.41,
+            "event_prev_when_absent_pct": null
+          },
+          {
+            "channel_id": "ch_ecg_rhythm_struct",
+            "n_columns": 9,
+            "cost_weight": 0.4,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 100.0,
+            "queried_q1_present_pct": 100.0,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 2.41,
+            "event_prev_when_absent_pct": null
+          },
+          {
+            "channel_id": "ch_ecg_waveform",
+            "n_columns": 53,
+            "cost_weight": 0.85,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 100.0,
+            "queried_q1_present_pct": 100.0,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 2.41,
+            "event_prev_when_absent_pct": null
+          }
+        ],
+        "availability_honest_evaluations": {
+          "heldout_any_locked_channel_present": {
+            "n_eval": 5779,
+            "pct_of_test": 100.0,
+            "events": 139,
+            "event_prevalence_pct": 2.41,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 11.7603,
+            "nb_bu_own_global_cmi_cal_q": 12.5832,
+            "nb_upca_fluid": 12.0223,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.0713,
+              "se": 0.7146,
+              "ci95_low": -0.3133,
+              "ci95_high": 2.4885,
+              "p_two_sided": 0.13099,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.262,
+              "se": 0.3492,
+              "ci95_low": -0.4695,
+              "ci95_high": 0.9212,
+              "p_two_sided": 0.42496,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": -0.561,
+              "se": 0.3924,
+              "ci95_low": -1.4052,
+              "ci95_high": 0.1268,
+              "p_two_sided": 0.11959,
+              "exact_tie": 0.0
+            }
+          },
+          "heldout_all_locked_channels_present": {
+            "n_eval": 5779,
+            "pct_of_test": 100.0,
+            "events": 139,
+            "event_prevalence_pct": 2.41,
+            "nb_stage1": 10.9509,
+            "nb_full_100pct_all_m": 11.7603,
+            "nb_bu_own_global_cmi_cal_q": 12.5832,
+            "nb_upca_fluid": 12.0223,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.0713,
+              "se": 0.7146,
+              "ci95_low": -0.3133,
+              "ci95_high": 2.4885,
+              "p_two_sided": 0.13099,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.262,
+              "se": 0.3492,
+              "ci95_low": -0.4695,
+              "ci95_high": 0.9212,
+              "p_two_sided": 0.42496,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": -0.561,
+              "se": 0.3924,
+              "ci95_low": -1.4052,
+              "ci95_high": 0.1268,
+              "p_two_sided": 0.11959,
+              "exact_tie": 0.0
+            }
+          }
+        }
+      },
+      "elapsed_sec": 103.4
+    },
+    "bwh_stent_cabg_010_ecg_only": {
+      "task_id": "bwh_stent_cabg_010_ecg_only",
+      "label": "5. BWH 10d Stent/CABG (Arrival ECG)",
+      "standalone_boundary_uncertainty_r10": {
+        "arms": {
+          "own_global_cmi_gbdt__cal_tuned_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_rhythm_struct"
+            ],
+            "panel_cost_cfp": 0.015,
+            "target_q_fraction": 0.402,
+            "realized_query_rate": 0.402,
+            "mean_cost_cfp": 0.00603,
+            "nb_bagged": 4.7047
+          },
+          "own_global_cmi_gbdt__matched_upca_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_rhythm_struct"
+            ],
+            "panel_cost_cfp": 0.015,
+            "target_q_fraction": 0.3444,
+            "realized_query_rate": 0.3444,
+            "mean_cost_cfp": 0.00517,
+            "nb_bagged": 4.7582
+          },
+          "own_global_cmi_gbdt__fixed_20pct_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_rhythm_struct"
+            ],
+            "panel_cost_cfp": 0.015,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.003,
+            "nb_bagged": 3.976
+          },
+          "own_offset_stage_a_fluid__cal_tuned_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.02063,
+            "target_q_fraction": 0.412,
+            "realized_query_rate": 0.412,
+            "mean_cost_cfp": 0.0085,
+            "nb_bagged": 5.4543
+          },
+          "own_offset_stage_a_fluid__matched_upca_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.02063,
+            "target_q_fraction": 0.3444,
+            "realized_query_rate": 0.3444,
+            "mean_cost_cfp": 0.0071,
+            "nb_bagged": 5.4974
+          },
+          "own_offset_stage_a_fluid__fixed_20pct_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.02063,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00413,
+            "nb_bagged": 4.3729
+          },
+          "own_all_m_gbdt__cal_tuned_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_rhythm_struct",
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.02563,
+            "target_q_fraction": 0.408,
+            "realized_query_rate": 0.408,
+            "mean_cost_cfp": 0.01046,
+            "nb_bagged": 5.3348
+          },
+          "own_all_m_gbdt__matched_upca_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_rhythm_struct",
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.02563,
+            "target_q_fraction": 0.3444,
+            "realized_query_rate": 0.3444,
+            "mean_cost_cfp": 0.00882,
+            "nb_bagged": 5.396
+          },
+          "own_all_m_gbdt__fixed_20pct_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags",
+              "ch_ecg_rhythm_struct",
+              "ch_ecg_waveform"
+            ],
+            "panel_cost_cfp": 0.02563,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.00513,
+            "nb_bagged": 4.1154
+          },
+          "upca_locked_fluid__cal_tuned_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags"
+            ],
+            "panel_cost_cfp": 0.01,
+            "target_q_fraction": 0.456,
+            "realized_query_rate": 0.456,
+            "mean_cost_cfp": 0.00456,
+            "nb_bagged": 5.0516
+          },
+          "upca_locked_fluid__matched_upca_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags"
+            ],
+            "panel_cost_cfp": 0.01,
+            "target_q_fraction": 0.3444,
+            "realized_query_rate": 0.3444,
+            "mean_cost_cfp": 0.00344,
+            "nb_bagged": 5.1022
+          },
+          "upca_locked_fluid__fixed_20pct_q": {
+            "panel": [
+              "ch_ecg_ischemia_flags"
+            ],
+            "panel_cost_cfp": 0.01,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.2,
+            "mean_cost_cfp": 0.002,
+            "nb_bagged": 4.3191
+          }
+        },
+        "bootstraps_10k_patient_cluster": {
+          "upca_vs_bu_own_global_cmi_cal_q": {
+            "diff_mean": 0.1371,
+            "se": 0.4622,
+            "ci95_low": -0.7835,
+            "ci95_high": 1.0633,
+            "p_two_sided": 0.76372,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_global_cmi_matched_q": {
+            "diff_mean": 0.0836,
+            "se": 0.4663,
+            "ci95_low": -0.8399,
+            "ci95_high": 0.9879,
+            "p_two_sided": 0.84772,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_offset_stage_a_cal_q": {
+            "diff_mean": -0.6125,
+            "se": 0.6893,
+            "ci95_low": -1.9779,
+            "ci95_high": 0.7387,
+            "p_two_sided": 0.37716,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_all_m_cal_q": {
+            "diff_mean": -0.4931,
+            "se": 0.7194,
+            "ci95_low": -1.8681,
+            "ci95_high": 0.9162,
+            "p_two_sided": 0.51175,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_all_m_matched_q": {
+            "diff_mean": -0.5543,
+            "se": 0.7243,
+            "ci95_low": -2.0019,
+            "ci95_high": 0.8372,
+            "p_two_sided": 0.44956,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_upca_panel_matched_q": {
+            "diff_mean": -0.2604,
+            "se": 0.2481,
+            "ci95_low": -0.7985,
+            "ci95_high": 0.1049,
+            "p_two_sided": 0.26837,
+            "exact_tie": 0.0
+          },
+          "bu_own_global_cmi_cal_q_vs_stage1": {
+            "diff_mean": 1.5742,
+            "se": 0.7589,
+            "ci95_low": 0.1581,
+            "ci95_high": 3.1202,
+            "p_two_sided": 0.0294,
+            "exact_tie": 0.0
+          },
+          "bu_upca_panel_vs_bu_global_cmi_matched_q": {
+            "diff_mean": 0.344,
+            "se": 0.3876,
+            "ci95_low": -0.395,
+            "ci95_high": 1.1197,
+            "p_two_sided": 0.35196,
+            "exact_tie": 0.0
+          }
+        }
+      },
+      "break_even_and_14pt_fee_sweep": {
+        "break_even_summary": {
+          "pre_fee_nb_upca_at_1x": 4.9483,
+          "pre_fee_nb_full_all_at_1x": 5.1267,
+          "pre_fee_delta_upca_minus_full_all_at_1x": -0.1784,
+          "fee_saving_upca_vs_full_all_at_1x": 0.6861,
+          "fixed_q_break_even_multiplier_vs_full_all": 0.26,
+          "reoptimized_q_first_break_even_multiplier_vs_full_all": 0.0,
+          "reoptimized_q_sustained_break_even_multiplier_vs_full_all": 0.333,
+          "reoptimized_q_at_sustained_break_even": 0.4105,
+          "delta_vs_full_all_at_0x_zero_fee": 0.2604,
+          "query_rate_at_0x_zero_fee": 0.9832,
+          "upper_break_even_multiplier_vs_stage1": ">5.0x"
+        },
+        "sweep_0x_to_3x": [
+          {
+            "cost_multiplier": 0.0,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.0,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 5.1267,
+            "nb_full_100pct_locked": 5.3871,
+            "nb_bu_own_global_cmi_cal_q": 5.264,
+            "bu_own_cal_q_rate": 0.724,
+            "nb_bu_upca_panel_matched_q": 5.371,
+            "nb_upca_fluid": 5.3871,
+            "upca_query_rate": 0.9832,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.2604,
+              "se": 0.7819,
+              "ci95_low": -1.2629,
+              "ci95_high": 1.8148,
+              "p_two_sided": 0.73293,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 2.2567,
+              "se": 0.8031,
+              "ci95_low": 0.7108,
+              "ci95_high": 3.847,
+              "p_two_sided": 0.0038,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.05,
+            "upca_panel_cost_cfp": 0.0005,
+            "all_m_panel_cost_cfp": 0.00128,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 5.087,
+            "nb_full_100pct_locked": 5.3716,
+            "nb_bu_own_global_cmi_cal_q": 5.0659,
+            "bu_own_cal_q_rate": 0.62,
+            "nb_bu_upca_panel_matched_q": 5.1742,
+            "nb_upca_fluid": 5.0439,
+            "upca_query_rate": 0.5034,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.0431,
+              "se": 0.8243,
+              "ci95_low": -1.6743,
+              "ci95_high": 1.5493,
+              "p_two_sided": 0.9547,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.9135,
+              "se": 0.7586,
+              "ci95_low": 0.4975,
+              "ci95_high": 3.4501,
+              "p_two_sided": 0.0086,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.1,
+            "upca_panel_cost_cfp": 0.001,
+            "all_m_panel_cost_cfp": 0.00256,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 5.0474,
+            "nb_full_100pct_locked": 5.3562,
+            "nb_bu_own_global_cmi_cal_q": 5.0515,
+            "bu_own_cal_q_rate": 0.62,
+            "nb_bu_upca_panel_matched_q": 5.1672,
+            "nb_upca_fluid": 5.0477,
+            "upca_query_rate": 0.476,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.0003,
+              "se": 0.8117,
+              "ci95_low": -1.6037,
+              "ci95_high": 1.6033,
+              "p_two_sided": 0.9909,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.9173,
+              "se": 0.7634,
+              "ci95_low": 0.4909,
+              "ci95_high": 3.4639,
+              "p_two_sided": 0.0102,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.15,
+            "upca_panel_cost_cfp": 0.0015,
+            "all_m_panel_cost_cfp": 0.00384,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 5.0078,
+            "nb_full_100pct_locked": 5.3407,
+            "nb_bu_own_global_cmi_cal_q": 4.8696,
+            "bu_own_cal_q_rate": 0.54,
+            "nb_bu_upca_panel_matched_q": 5.1659,
+            "nb_upca_fluid": 5.041,
+            "upca_query_rate": 0.4615,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.0333,
+              "se": 0.8211,
+              "ci95_low": -1.5811,
+              "ci95_high": 1.6755,
+              "p_two_sided": 0.94071,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.9106,
+              "se": 0.7618,
+              "ci95_low": 0.4393,
+              "ci95_high": 3.4279,
+              "p_two_sided": 0.0084,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.2,
+            "upca_panel_cost_cfp": 0.002,
+            "all_m_panel_cost_cfp": 0.00513,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 4.9681,
+            "nb_full_100pct_locked": 5.3252,
+            "nb_bu_own_global_cmi_cal_q": 4.8571,
+            "bu_own_cal_q_rate": 0.54,
+            "nb_bu_upca_panel_matched_q": 5.1651,
+            "nb_upca_fluid": 5.0456,
+            "upca_query_rate": 0.4459,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.0774,
+              "se": 0.8275,
+              "ci95_low": -1.5415,
+              "ci95_high": 1.7236,
+              "p_two_sided": 0.92511,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.9151,
+              "se": 0.7502,
+              "ci95_low": 0.4753,
+              "ci95_high": 3.4114,
+              "p_two_sided": 0.0086,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.25,
+            "upca_panel_cost_cfp": 0.0025,
+            "all_m_panel_cost_cfp": 0.00641,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 4.9285,
+            "nb_full_100pct_locked": 5.3098,
+            "nb_bu_own_global_cmi_cal_q": 4.8446,
+            "bu_own_cal_q_rate": 0.54,
+            "nb_bu_upca_panel_matched_q": 5.1649,
+            "nb_upca_fluid": 4.8724,
+            "upca_query_rate": 0.4278,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.0561,
+              "se": 0.8309,
+              "ci95_low": -1.6839,
+              "ci95_high": 1.5989,
+              "p_two_sided": 0.94671,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.742,
+              "se": 0.7478,
+              "ci95_low": 0.324,
+              "ci95_high": 3.252,
+              "p_two_sided": 0.0176,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.3,
+            "upca_panel_cost_cfp": 0.003,
+            "all_m_panel_cost_cfp": 0.00769,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 4.8889,
+            "nb_full_100pct_locked": 5.2943,
+            "nb_bu_own_global_cmi_cal_q": 4.825,
+            "bu_own_cal_q_rate": 0.514,
+            "nb_bu_upca_panel_matched_q": 5.1487,
+            "nb_upca_fluid": 4.8668,
+            "upca_query_rate": 0.4163,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.0221,
+              "se": 0.8502,
+              "ci95_low": -1.6697,
+              "ci95_high": 1.6808,
+              "p_two_sided": 0.9721,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.7364,
+              "se": 0.7486,
+              "ci95_low": 0.3298,
+              "ci95_high": 3.2537,
+              "p_two_sided": 0.0146,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.4,
+            "upca_panel_cost_cfp": 0.004,
+            "all_m_panel_cost_cfp": 0.01025,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 4.8096,
+            "nb_full_100pct_locked": 5.2634,
+            "nb_bu_own_global_cmi_cal_q": 4.8011,
+            "bu_own_cal_q_rate": 0.514,
+            "nb_bu_upca_panel_matched_q": 5.1434,
+            "nb_upca_fluid": 4.8669,
+            "upca_query_rate": 0.398,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.0573,
+              "se": 0.8318,
+              "ci95_low": -1.584,
+              "ci95_high": 1.6737,
+              "p_two_sided": 0.94811,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.7365,
+              "se": 0.7514,
+              "ci95_low": 0.3054,
+              "ci95_high": 3.2309,
+              "p_two_sided": 0.0202,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.5,
+            "upca_panel_cost_cfp": 0.005,
+            "all_m_panel_cost_cfp": 0.01281,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 4.7304,
+            "nb_full_100pct_locked": 5.2324,
+            "nb_bu_own_global_cmi_cal_q": 4.7773,
+            "bu_own_cal_q_rate": 0.514,
+            "nb_bu_upca_panel_matched_q": 5.1386,
+            "nb_upca_fluid": 4.8621,
+            "upca_query_rate": 0.384,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.1318,
+              "se": 0.8469,
+              "ci95_low": -1.5109,
+              "ci95_high": 1.7807,
+              "p_two_sided": 0.89251,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.7317,
+              "se": 0.7271,
+              "ci95_low": 0.3268,
+              "ci95_high": 3.1776,
+              "p_two_sided": 0.0136,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 0.75,
+            "upca_panel_cost_cfp": 0.0075,
+            "all_m_panel_cost_cfp": 0.01922,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 4.5322,
+            "nb_full_100pct_locked": 5.1551,
+            "nb_bu_own_global_cmi_cal_q": 4.746,
+            "bu_own_cal_q_rate": 0.448,
+            "nb_bu_upca_panel_matched_q": 5.1146,
+            "nb_upca_fluid": 4.8541,
+            "upca_query_rate": 0.3596,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.3219,
+              "se": 0.8331,
+              "ci95_low": -1.3001,
+              "ci95_high": 1.9668,
+              "p_two_sided": 0.69173,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.7237,
+              "se": 0.7453,
+              "ci95_low": 0.295,
+              "ci95_high": 3.2305,
+              "p_two_sided": 0.0182,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 1.0,
+            "upca_panel_cost_cfp": 0.01,
+            "all_m_panel_cost_cfp": 0.02563,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 4.3341,
+            "nb_full_100pct_locked": 5.0778,
+            "nb_bu_own_global_cmi_cal_q": 4.7047,
+            "bu_own_cal_q_rate": 0.402,
+            "nb_bu_upca_panel_matched_q": 5.1022,
+            "nb_upca_fluid": 4.8418,
+            "upca_query_rate": 0.3444,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.5077,
+              "se": 0.8423,
+              "ci95_low": -1.1622,
+              "ci95_high": 2.1462,
+              "p_two_sided": 0.54435,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.7113,
+              "se": 0.748,
+              "ci95_low": 0.2902,
+              "ci95_high": 3.2115,
+              "p_two_sided": 0.0202,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 1.5,
+            "upca_panel_cost_cfp": 0.015,
+            "all_m_panel_cost_cfp": 0.03844,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 3.9377,
+            "nb_full_100pct_locked": 4.9231,
+            "nb_bu_own_global_cmi_cal_q": 4.3765,
+            "bu_own_cal_q_rate": 0.296,
+            "nb_bu_upca_panel_matched_q": 4.7397,
+            "nb_upca_fluid": 4.993,
+            "upca_query_rate": 0.3111,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 1.0553,
+              "se": 0.8539,
+              "ci95_low": -0.6007,
+              "ci95_high": 2.752,
+              "p_two_sided": 0.20618,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.8626,
+              "se": 0.7082,
+              "ci95_low": 0.4991,
+              "ci95_high": 3.2588,
+              "p_two_sided": 0.0062,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 2.0,
+            "upca_panel_cost_cfp": 0.02,
+            "all_m_panel_cost_cfp": 0.05125,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 3.5414,
+            "nb_full_100pct_locked": 4.7685,
+            "nb_bu_own_global_cmi_cal_q": 4.1667,
+            "bu_own_cal_q_rate": 0.256,
+            "nb_bu_upca_panel_matched_q": 4.706,
+            "nb_upca_fluid": 4.7756,
+            "upca_query_rate": 0.2878,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 1.2342,
+              "se": 0.8736,
+              "ci95_low": -0.5065,
+              "ci95_high": 2.9169,
+              "p_two_sided": 0.16278,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.6452,
+              "se": 0.6993,
+              "ci95_low": 0.3331,
+              "ci95_high": 3.0735,
+              "p_two_sided": 0.0144,
+              "exact_tie": 0.0
+            }
+          },
+          {
+            "cost_multiplier": 3.0,
+            "upca_panel_cost_cfp": 0.03,
+            "all_m_panel_cost_cfp": 0.07687,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 2.7488,
+            "nb_full_100pct_locked": 4.4592,
+            "nb_bu_own_global_cmi_cal_q": 3.8072,
+            "bu_own_cal_q_rate": 0.188,
+            "nb_bu_upca_panel_matched_q": 4.4849,
+            "nb_upca_fluid": 4.4029,
+            "upca_query_rate": 0.2436,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 1.654,
+              "se": 0.9176,
+              "ci95_low": -0.17,
+              "ci95_high": 3.4314,
+              "p_two_sided": 0.07659,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.2725,
+              "se": 0.6586,
+              "ci95_low": -0.0004,
+              "ci95_high": 2.5902,
+              "p_two_sided": 0.05059,
+              "exact_tie": 0.0
+            }
+          }
+        ]
+      },
+      "channel_availability_and_restricted_reruns": {
+        "per_channel_availability_test": [
+          {
+            "channel_id": "ch_ecg_ischemia_flags",
+            "n_columns": 8,
+            "cost_weight": 0.4,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 100.0,
+            "queried_q1_present_pct": 100.0,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 1.51,
+            "event_prev_when_absent_pct": null
+          },
+          {
+            "channel_id": "ch_ecg_rhythm_struct",
+            "n_columns": 9,
+            "cost_weight": 0.4,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 100.0,
+            "queried_q1_present_pct": 100.0,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 1.51,
+            "event_prev_when_absent_pct": null
+          },
+          {
+            "channel_id": "ch_ecg_waveform",
+            "n_columns": 53,
+            "cost_weight": 0.85,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 100.0,
+            "queried_q1_present_pct": 100.0,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 1.51,
+            "event_prev_when_absent_pct": null
+          }
+        ],
+        "availability_honest_evaluations": {
+          "heldout_any_locked_channel_present": {
+            "n_eval": 5779,
+            "pct_of_test": 100.0,
+            "events": 87,
+            "event_prevalence_pct": 1.51,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 4.3341,
+            "nb_bu_own_global_cmi_cal_q": 4.7047,
+            "nb_upca_fluid": 4.8418,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.7113,
+              "se": 0.7407,
+              "ci95_low": 0.303,
+              "ci95_high": 3.1745,
+              "p_two_sided": 0.0186,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.5077,
+              "se": 0.841,
+              "ci95_low": -1.1523,
+              "ci95_high": 2.1442,
+              "p_two_sided": 0.55354,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": 0.1371,
+              "se": 0.4609,
+              "ci95_low": -0.7761,
+              "ci95_high": 1.0322,
+              "p_two_sided": 0.76832,
+              "exact_tie": 0.0
+            }
+          },
+          "heldout_all_locked_channels_present": {
+            "n_eval": 5779,
+            "pct_of_test": 100.0,
+            "events": 87,
+            "event_prevalence_pct": 1.51,
+            "nb_stage1": 3.1304,
+            "nb_full_100pct_all_m": 4.3341,
+            "nb_bu_own_global_cmi_cal_q": 4.7047,
+            "nb_upca_fluid": 4.8418,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 1.7113,
+              "se": 0.7407,
+              "ci95_low": 0.303,
+              "ci95_high": 3.1745,
+              "p_two_sided": 0.0186,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.5077,
+              "se": 0.841,
+              "ci95_low": -1.1523,
+              "ci95_high": 2.1442,
+              "p_two_sided": 0.55354,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": 0.1371,
+              "se": 0.4609,
+              "ci95_low": -0.7761,
+              "ci95_high": 1.0322,
+              "p_two_sided": 0.76832,
+              "exact_tie": 0.0
+            }
+          }
+        }
+      },
+      "elapsed_sec": 112.5
+    },
+    "ntuh_pre_arrest_sca_pi002": {
+      "task_id": "ntuh_pre_arrest_sca_pi002",
+      "label": "6. NTUH Pre-Arrest SCA (pi=2.0%)",
+      "standalone_boundary_uncertainty_r10": {
+        "arms": {
+          "own_global_cmi_gbdt__cal_tuned_q": {
+            "panel": [],
+            "panel_cost_cfp": 0.0,
+            "target_q_fraction": 0.0,
+            "realized_query_rate": 0.0,
+            "mean_cost_cfp": 0.0,
+            "nb_bagged": 0.1803
+          },
+          "own_global_cmi_gbdt__matched_upca_q": {
+            "panel": [],
+            "panel_cost_cfp": 0.0,
+            "target_q_fraction": 0.0,
+            "realized_query_rate": 0.0,
+            "mean_cost_cfp": 0.0,
+            "nb_bagged": 0.1803
+          },
+          "own_global_cmi_gbdt__fixed_20pct_q": {
+            "panel": [],
+            "panel_cost_cfp": 0.0,
+            "target_q_fraction": 0.0,
+            "realized_query_rate": 0.0,
+            "mean_cost_cfp": 0.0,
+            "nb_bagged": 0.1803
+          },
+          "own_offset_stage_a_fluid__cal_tuned_q": {
+            "panel": [],
+            "panel_cost_cfp": 0.0,
+            "target_q_fraction": 0.0,
+            "realized_query_rate": 0.0,
+            "mean_cost_cfp": 0.0,
+            "nb_bagged": 0.1803
+          },
+          "own_offset_stage_a_fluid__matched_upca_q": {
+            "panel": [],
+            "panel_cost_cfp": 0.0,
+            "target_q_fraction": 0.0,
+            "realized_query_rate": 0.0,
+            "mean_cost_cfp": 0.0,
+            "nb_bagged": 0.1803
+          },
+          "own_offset_stage_a_fluid__fixed_20pct_q": {
+            "panel": [],
+            "panel_cost_cfp": 0.0,
+            "target_q_fraction": 0.0,
+            "realized_query_rate": 0.0,
+            "mean_cost_cfp": 0.0,
+            "nb_bagged": 0.1803
+          },
+          "own_all_m_gbdt__cal_tuned_q": {
+            "panel": [
+              "ch_ant_v1v4",
+              "ch_lat_i_avl_v5v6",
+              "ch_inf_ii_iii_avf",
+              "ch_avr",
+              "ch_ecg_diag_stmts",
+              "ch_waveform_12lead_median"
+            ],
+            "panel_cost_cfp": 0.04688,
+            "target_q_fraction": 0.086,
+            "realized_query_rate": 0.0856,
+            "mean_cost_cfp": 0.00401,
+            "nb_bagged": 0.7334
+          },
+          "own_all_m_gbdt__matched_upca_q": {
+            "panel": [
+              "ch_ant_v1v4",
+              "ch_lat_i_avl_v5v6",
+              "ch_inf_ii_iii_avf",
+              "ch_avr",
+              "ch_ecg_diag_stmts",
+              "ch_waveform_12lead_median"
+            ],
+            "panel_cost_cfp": 0.04688,
+            "target_q_fraction": 0.0,
+            "realized_query_rate": 0.0,
+            "mean_cost_cfp": 0.0,
+            "nb_bagged": 0.1803
+          },
+          "own_all_m_gbdt__fixed_20pct_q": {
+            "panel": [
+              "ch_ant_v1v4",
+              "ch_lat_i_avl_v5v6",
+              "ch_inf_ii_iii_avf",
+              "ch_avr",
+              "ch_ecg_diag_stmts",
+              "ch_waveform_12lead_median"
+            ],
+            "panel_cost_cfp": 0.04688,
+            "target_q_fraction": 0.2,
+            "realized_query_rate": 0.1995,
+            "mean_cost_cfp": 0.00935,
+            "nb_bagged": 0.6184
+          },
+          "upca_locked_fluid__cal_tuned_q": {
+            "panel": [],
+            "panel_cost_cfp": 0.0,
+            "target_q_fraction": 0.0,
+            "realized_query_rate": 0.0,
+            "mean_cost_cfp": 0.0,
+            "nb_bagged": 0.1803
+          },
+          "upca_locked_fluid__matched_upca_q": {
+            "panel": [],
+            "panel_cost_cfp": 0.0,
+            "target_q_fraction": 0.0,
+            "realized_query_rate": 0.0,
+            "mean_cost_cfp": 0.0,
+            "nb_bagged": 0.1803
+          },
+          "upca_locked_fluid__fixed_20pct_q": {
+            "panel": [],
+            "panel_cost_cfp": 0.0,
+            "target_q_fraction": 0.0,
+            "realized_query_rate": 0.0,
+            "mean_cost_cfp": 0.0,
+            "nb_bagged": 0.1803
+          }
+        },
+        "bootstraps_10k_patient_cluster": {
+          "upca_vs_bu_own_global_cmi_cal_q": {
+            "diff_mean": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p_two_sided": 1.0,
+            "exact_tie": 1.0
+          },
+          "upca_vs_bu_own_global_cmi_matched_q": {
+            "diff_mean": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p_two_sided": 1.0,
+            "exact_tie": 1.0
+          },
+          "upca_vs_bu_own_offset_stage_a_cal_q": {
+            "diff_mean": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p_two_sided": 1.0,
+            "exact_tie": 1.0
+          },
+          "upca_vs_bu_own_all_m_cal_q": {
+            "diff_mean": -0.5531,
+            "se": 0.5871,
+            "ci95_low": -1.763,
+            "ci95_high": 0.5014,
+            "p_two_sided": 0.33197,
+            "exact_tie": 0.0
+          },
+          "upca_vs_bu_own_all_m_matched_q": {
+            "diff_mean": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p_two_sided": 1.0,
+            "exact_tie": 1.0
+          },
+          "upca_vs_bu_upca_panel_matched_q": {
+            "diff_mean": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p_two_sided": 1.0,
+            "exact_tie": 1.0
+          },
+          "bu_own_global_cmi_cal_q_vs_stage1": {
+            "diff_mean": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p_two_sided": 1.0,
+            "exact_tie": 1.0
+          },
+          "bu_upca_panel_vs_bu_global_cmi_matched_q": {
+            "diff_mean": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p_two_sided": 1.0,
+            "exact_tie": 1.0
+          }
+        }
+      },
+      "break_even_and_14pt_fee_sweep": {
+        "break_even_summary": {
+          "pre_fee_nb_upca_at_1x": 0.1803,
+          "pre_fee_nb_full_all_at_1x": 1.0671,
+          "pre_fee_delta_upca_minus_full_all_at_1x": -0.8868,
+          "fee_saving_upca_vs_full_all_at_1x": 2.4671,
+          "fixed_q_break_even_multiplier_vs_full_all": 0.3595,
+          "reoptimized_q_first_break_even_multiplier_vs_full_all": 0.36,
+          "reoptimized_q_sustained_break_even_multiplier_vs_full_all": 0.36,
+          "reoptimized_q_at_sustained_break_even": 0.0,
+          "delta_vs_full_all_at_0x_zero_fee": -0.8868,
+          "query_rate_at_0x_zero_fee": 0.0,
+          "upper_break_even_multiplier_vs_stage1": 0.0
+        },
+        "sweep_0x_to_3x": [
+          {
+            "cost_multiplier": 0.0,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.0,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": 1.0671,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.8868,
+              "se": 0.6335,
+              "ci95_low": -2.1998,
+              "ci95_high": 0.2866,
+              "p_two_sided": 0.14999,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 0.05,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.00234,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": 0.9437,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.7635,
+              "se": 0.6381,
+              "ci95_low": -2.1086,
+              "ci95_high": 0.4116,
+              "p_two_sided": 0.20898,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 0.1,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.00469,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": 0.8204,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.6401,
+              "se": 0.6358,
+              "ci95_low": -1.9948,
+              "ci95_high": 0.523,
+              "p_two_sided": 0.31537,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 0.15,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.00703,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": 0.697,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.5167,
+              "se": 0.637,
+              "ci95_low": -1.8613,
+              "ci95_high": 0.6586,
+              "p_two_sided": 0.41696,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 0.2,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.00938,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": 0.5736,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.3934,
+              "se": 0.6298,
+              "ci95_low": -1.6888,
+              "ci95_high": 0.754,
+              "p_two_sided": 0.55494,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 0.25,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.01172,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": 0.4503,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.27,
+              "se": 0.6385,
+              "ci95_low": -1.5872,
+              "ci95_high": 0.9037,
+              "p_two_sided": 0.69273,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 0.3,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.01406,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": 0.3269,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": -0.1467,
+              "se": 0.6401,
+              "ci95_low": -1.5018,
+              "ci95_high": 1.027,
+              "p_two_sided": 0.86271,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 0.4,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.01875,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": 0.0802,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.1,
+              "se": 0.6319,
+              "ci95_low": -1.1718,
+              "ci95_high": 1.2779,
+              "p_two_sided": 0.81492,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 0.5,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.02344,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": -0.1665,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.3467,
+              "se": 0.6322,
+              "ci95_low": -0.9029,
+              "ci95_high": 1.5379,
+              "p_two_sided": 0.54235,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 0.75,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.03516,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": -0.7833,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 0.9635,
+              "se": 0.6285,
+              "ci95_low": -0.3481,
+              "ci95_high": 2.1095,
+              "p_two_sided": 0.14579,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 1.0,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.04688,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": -1.4,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 1.5803,
+              "se": 0.6286,
+              "ci95_low": 0.2715,
+              "ci95_high": 2.7415,
+              "p_two_sided": 0.0228,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 1.5,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.07031,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": -2.6336,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 2.8138,
+              "se": 0.6427,
+              "ci95_low": 1.4557,
+              "ci95_high": 3.9916,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 2.0,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.09375,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": -3.8671,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 4.0474,
+              "se": 0.6338,
+              "ci95_low": 2.7287,
+              "ci95_high": 5.2235,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          {
+            "cost_multiplier": 3.0,
+            "upca_panel_cost_cfp": 0.0,
+            "all_m_panel_cost_cfp": 0.14062,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": -6.3342,
+            "nb_full_100pct_locked": 0.1803,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "bu_own_cal_q_rate": 0.0,
+            "nb_bu_upca_panel_matched_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "upca_query_rate": 0.0,
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 6.5145,
+              "se": 0.632,
+              "ci95_low": 5.2008,
+              "ci95_high": 7.6766,
+              "p_two_sided": 0.0002,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          }
+        ]
+      },
+      "channel_availability_and_restricted_reruns": {
+        "per_channel_availability_test": [
+          {
+            "channel_id": "ch_ant_v1v4",
+            "n_columns": 17,
+            "cost_weight": 0.55,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 99.97,
+            "queried_q1_present_pct": null,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 2.3,
+            "event_prev_when_absent_pct": null
+          },
+          {
+            "channel_id": "ch_lat_i_avl_v5v6",
+            "n_columns": 17,
+            "cost_weight": 0.55,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 99.97,
+            "queried_q1_present_pct": null,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 2.3,
+            "event_prev_when_absent_pct": null
+          },
+          {
+            "channel_id": "ch_inf_ii_iii_avf",
+            "n_columns": 17,
+            "cost_weight": 0.55,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 99.97,
+            "queried_q1_present_pct": null,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 2.3,
+            "event_prev_when_absent_pct": null
+          },
+          {
+            "channel_id": "ch_avr",
+            "n_columns": 17,
+            "cost_weight": 0.45,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 99.97,
+            "queried_q1_present_pct": null,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 2.3,
+            "event_prev_when_absent_pct": null
+          },
+          {
+            "channel_id": "ch_ecg_diag_stmts",
+            "n_columns": 7,
+            "cost_weight": 0.4,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 100.0,
+            "queried_q1_present_pct": null,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 2.3,
+            "event_prev_when_absent_pct": null
+          },
+          {
+            "channel_id": "ch_waveform_12lead_median",
+            "n_columns": 10,
+            "cost_weight": 0.85,
+            "overall_any_present_pct": 100.0,
+            "overall_all_present_pct": 100.0,
+            "queried_q1_present_pct": null,
+            "skipped_q0_present_pct": 100.0,
+            "routing_vs_availability_or": null,
+            "routing_vs_availability_fisher_p": null,
+            "event_prev_when_present_pct": 2.3,
+            "event_prev_when_absent_pct": null
+          }
+        ],
+        "availability_honest_evaluations": {
+          "heldout_any_locked_channel_present": {
+            "n_eval": 3651,
+            "pct_of_test": 100.0,
+            "events": 84,
+            "event_prevalence_pct": 2.3,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": -1.4,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 1.5803,
+              "se": 0.6375,
+              "ci95_low": 0.2439,
+              "ci95_high": 2.7439,
+              "p_two_sided": 0.0214,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          },
+          "heldout_all_locked_channels_present": {
+            "n_eval": 3651,
+            "pct_of_test": 100.0,
+            "events": 84,
+            "event_prevalence_pct": 2.3,
+            "nb_stage1": 0.1803,
+            "nb_full_100pct_all_m": -1.4,
+            "nb_bu_own_global_cmi_cal_q": 0.1803,
+            "nb_upca_fluid": 0.1803,
+            "boot_upca_vs_stage1": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            },
+            "boot_upca_vs_full_all_m": {
+              "diff_mean": 1.5803,
+              "se": 0.6375,
+              "ci95_low": 0.2439,
+              "ci95_high": 2.7439,
+              "p_two_sided": 0.0214,
+              "exact_tie": 0.0
+            },
+            "boot_upca_vs_bu_own_cal_q": {
+              "diff_mean": 0.0,
+              "se": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0,
+              "exact_tie": 1.0
+            }
+          }
+        }
+      },
+      "elapsed_sec": 20.7
+    }
+  },
+  "elapsed_sec": 833.7
+}
