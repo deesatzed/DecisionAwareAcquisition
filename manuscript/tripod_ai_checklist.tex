@@ -1,16 +1,18 @@
 % Supplementary Table: 2024 TRIPOD+AI Reporting Audit (Collins et al., BMJ 2024;385:e078378)
+\vspace{-8pt}
 \begin{table}[ht!]
 \centering
 \caption{TRIPOD+AI 27-item reporting checklist mapping for the retrospective multi-hospital channel-screening and feature-acquisition evaluations (Stanford Health Care \texttt{MC-MED}, Brigham and Women's Hospital \texttt{ED-ECG}, and National Taiwan University Hospital \texttt{Arrest-ECG}; \citealp{collins2024tripodai}).}
 \label{tab:tripod_ai}
+\vspace{2pt}
 \scriptsize
-\renewcommand{\arraystretch}{1.06}
+\renewcommand{\arraystretch}{0.98}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}}
 \toprule
 \textbf{Section / Item} & \textbf{TRIPOD+AI Requirement} & \textbf{Manuscript Location and Compliance Summary} \\
 \midrule
-Title (1) & Identify study developing/evaluating a multivariable ML prediction model & Title specifies threshold-aware channel screening for selective clinical feature acquisition in a retrospective multi-site evaluation (Abstract, Section~\ref{sec:cohorts}). \\
-Abstract (2) & Structured summary of objectives, data, methods, results, limitations & Plain-language $<200$-word Abstract reports Stage-A offset discovery, Stage-B screening, post-hoc $R=10$ Common-Panel Bagged VOI and post-hoc $1.0/1{,}000$ MCID, $6$-task Holm-adjusted $p$-values, standalone proximity-routing equivalence, complete-availability refits, and $0.15\times\text{--}0.83\times$ break-even fees. \\
+Title (1) & Identify study developing/evaluating a multivariable ML prediction model & Title specifies threshold-aware selective feature acquisition with offset-adjusted two-phase pilots and a retrospective multi-site ED evaluation (Abstract, Section~\ref{sec:cohorts}). \\
+Abstract (2) & Structured summary of objectives, data, methods, results, limitations & Plain-language $<200$-word Abstract reports Stage-A offset discovery, Stage-B screening, post-hoc $R=10$ Common-Panel Bagged VOI and post-hoc $1.0/1{,}000$ MCID, $6$-task Holm-adjusted $p$-values, screened and unscreened proximity-routing equivalence, complete-availability refits, and prospective-ordering vs.\ zero-fee regimes. \\
 Background (3a--3b) & Clinical context, intended role, target decision threshold & Sections~\ref{sec:intro}--\ref{sec:methods} and Table~\ref{tab:companion_delta} frame threshold-$\tau^*$ selective retrieval under CMS-anchored cost schedule $C_i(\mathcal{A}_i; m)$ and delineate zero-cohort-overlap scope vs.\ companion preprints. \\
 Data Sources (4a--4b) & Study design, data sources, dates, eligibility, provenance & Section~\ref{sec:cohorts} and Table~\ref{tab:cohorts} document Stanford \texttt{mcmed} ($N=89{,}395$; $51{,}736$ discharged subset), BWH \texttt{ed-bwh-ecg} ($N=51{,}158$; \citealp{anderson2023bwh}), and NTUH \texttt{arrest-ecg} ($N=16{,}771$; \citealp{huang2021ntuh}; total $157{,}324$ unique primary encounters + $818$ \texttt{[1]ROSC}). \\
 Participants (5a--5c) & Setting, inclusion/exclusion criteria, landmark alignment & Strict $2.0\text{h}$ active-ED landmark on Stanford ($15{,}983$ rapid dispositions excluded), pre-departure arrival ECG on BWH, and verified \texttt{[0]pre} pre-arrest ECGs on NTUH eliminate post-outcome leakage. \\
@@ -24,7 +26,7 @@ Class Imbalance \& Shift (12) & Low-prevalence calibration and prior-shift taxon
 Evaluation Metrics (13a--13c) & Utility, missed cases, escalation exchange, calibration, CIs & Reports $\operatorname{NB}_{1000}$, $\operatorname{sNB}$, pre-fee vs.\ fee-saving decomposition, $m_{\text{BE}}$, missed cases, \texttt{Escalation-Only} FP:TP exchange ($22.7\text{:}1$ at $\tau^*=5\%$), AUPRC, AUROC, \texttt{CITL}, slope, \texttt{ICI}, $R_{\text{CZ}}$, and $B=10{,}000$ cluster CIs ($p_{\text{DH}} \le .0002$). \\
 Development vs.\ Validation (14--17) & Provenance of pre-frozen vs.\ post-hoc evaluations & Table~\ref{tab:companion_delta}, Section~\ref{sec:stage_b}, and Appendix~\ref{app:ledger} separate disjoint-cohort commit \texttt{8c8c4c8} (\texttt{2026-11-22}) from post-hoc evaluations (\texttt{Common-Panel Bagged VOI}, $1.0/1{,}000$ $\texttt{MCID}$, break-even and availability reruns). \\
 Model Updating / Safety (18--22) & Skipped-case safety bounds and recalibration protocol & Proposition~\ref{prop:skip_safety} and Table~\ref{tab:governance} provide patient-cluster $95\%$ upper bounds on skipped-encounter ($Q=0$) action flips; disjoint $\mathcal{D}_{\text{cal}}$ priors prevent rare-event EM divergence. \\
-Open Science (23--27) & Code, lockfile, RNG seeds, deterministic verifier, COI/AI & MIT-licensed code (commit \texttt{25d8a78}), \texttt{requirements-lock.txt}, \texttt{SEED\_MANIFEST.md}, checkpoint JSONs, $<1\text{s}$ $700$-check verifier (\texttt{verify\_\allowbreak paper3\_\allowbreak v2\_3\_\allowbreak tables.py}), and $53/53$ \texttt{pytest} tests archived at \texttt{github.com/\allowbreak deesatzed/\allowbreak DecisionAwareAcquisition/\allowbreak releases/\allowbreak tag/v2.3.0} (Preprints.org archival); zero COI; COPE AI disclosure in Section~\ref{sec:ai_disclosure}. \\
+Open Science (23--27) & Code, lockfile, RNG seeds, deterministic verifier, COI/AI & MIT-licensed code (commit \texttt{ba32132}), \texttt{requirements-lock.txt}, \texttt{SEED\_MANIFEST.md}, checkpoint JSONs, $<1\text{s}$ $769$-check verifier (\texttt{verify\_\allowbreak paper3\_\allowbreak v2\_3\_\allowbreak tables.py}), and $54/54$ \texttt{pytest} tests archived at \texttt{github.com/\allowbreak deesatzed/\allowbreak DecisionAwareAcquisition/\allowbreak releases/\allowbreak tag/v2.3.1} (Preprints.org archival); zero COI; COPE AI disclosure in Section~\ref{sec:ai_disclosure}. \\
 \bottomrule
 \end{tabular}
 \end{table}
